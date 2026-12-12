@@ -90,21 +90,23 @@ svg{display:block}
 .stat{border-radius:16px;padding:11px 4px 9px;text-align:center;color:#F5F1E6;background:linear-gradient(160deg,#0F3D36,#15584C)}
 .stat b{display:block;font-size:19px;font-weight:900;color:var(--sand);line-height:1.2}
 .stat span{font-size:9.5px;letter-spacing:.6px;color:rgba(245,241,230,.72)}
-.sec-head{display:flex;align-items:flex-end;justify-content:space-between;margin:8px 2px 0}
-.sec-kicker{font-size:9.5px;letter-spacing:2.2px;font-weight:800;color:var(--amber);text-transform:uppercase}
-.sec-title{font-size:18px;font-weight:900;letter-spacing:.5px;line-height:1.35}
-.sec-side{font-size:10.5px;color:var(--mut);padding-bottom:2px}
-.journey{display:flex;flex-direction:column;gap:12px}
-.stop{position:relative;display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 14px;cursor:pointer;box-shadow:0 16px 28px -26px rgba(11,43,38,.55);transition:transform .15s ease}
-.stop:active{transform:scale(.98)}
-.stop:not(:last-child)::after{content:"";position:absolute;left:33px;top:100%;height:12px;border-left:2px dashed rgba(47,158,143,.4)}
-.stop-node{flex:0 0 40px;width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;letter-spacing:.5px;color:#F5F1E6;background:linear-gradient(145deg,#0F3D36,#2F9E8F);box-shadow:0 10px 18px -10px rgba(15,61,54,.7)}
-.stop:nth-child(even) .stop-node{background:linear-gradient(145deg,#A8740C,#E9C46A);color:#241B04;box-shadow:0 10px 18px -10px rgba(169,116,12,.6)}
-.stop-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.stop-kicker{font-size:9px;letter-spacing:1.6px;font-weight:800;color:var(--mut)}
-.stop-title{font-size:14.5px;font-weight:800;color:var(--ink);letter-spacing:.2px}
-.stop-desc{font-size:11px;color:var(--sub)}
-.stop-arrow{flex:0 0 auto;color:var(--mut)}
+.trail{position:relative;margin-top:6px;border-radius:26px;padding:18px 16px 8px;overflow:hidden;color:#F5F1E6;background:radial-gradient(240px 190px at 90% -4%,rgba(233,196,106,.18),transparent 65%),linear-gradient(168deg,#0A2C26,#0F3D36 46%,#155847);box-shadow:0 28px 46px -30px rgba(10,42,37,.75)}
+.trail-head{position:relative;display:flex;align-items:flex-end;justify-content:space-between;padding:0 4px}
+.trail-eyebrow{font-size:9.5px;letter-spacing:2.2px;font-weight:800;color:var(--sand)}
+.trail-title{font-size:19px;font-weight:900;letter-spacing:.6px;margin-top:3px}
+.trail-side{font-size:9.5px;color:rgba(245,241,230,.55);padding-bottom:3px}
+.trail-rows{position:relative;height:588px;display:grid;grid-template-rows:repeat(6,1fr);margin-top:6px}
+.trail-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.trail-deco{position:absolute;right:-30px;top:-24px;width:160px;height:160px;pointer-events:none;z-index:0}
+.trail-stop{position:relative;z-index:1;display:flex;align-items:center;gap:13px;border:none;background:none;padding:0 2px;cursor:pointer;text-align:left;min-width:0}
+.trail-stop.right{justify-content:flex-end;text-align:right}
+.trail-node{position:relative;flex:0 0 52px;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#0F3D36;background:radial-gradient(circle at 32% 28%,#FFFDF6,#EFE7D3);box-shadow:0 12px 24px -10px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(233,196,106,.5);transition:transform .15s ease}
+.trail-stop:active .trail-node{transform:scale(.94)}
+.trail-node b{position:absolute;top:-5px;right:-6px;min-width:21px;height:21px;padding:0 3px;border-radius:999px;background:linear-gradient(145deg,#F0B94E,#E9A23B);color:#241B04;font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;letter-spacing:.4px;box-shadow:0 4px 10px -4px rgba(0,0,0,.5)}
+.trail-label{display:flex;flex-direction:column;gap:2px;min-width:0;max-width:calc(100% - 78px)}
+.trail-step{font-size:9px;letter-spacing:1.8px;font-weight:800;color:rgba(233,196,106,.85)}
+.trail-name{font-size:14.5px;font-weight:800;color:#F7F3E8;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trail-desc{font-size:10.5px;color:rgba(245,241,230,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .quote-hero{position:relative;overflow:hidden;border-radius:20px;padding:20px 18px 18px;color:#F5F1E6;background:linear-gradient(150deg,#0F3D36,#176050 62%,#1F7A66);box-shadow:0 22px 38px -28px rgba(11,43,38,.7)}
 .quote-hero .qmark{position:absolute;right:10px;top:-14px;font:900 84px/1 Georgia,"Songti SC",serif;color:rgba(233,196,106,.16);pointer-events:none}
 .qk{font-size:9.5px;letter-spacing:2.2px;font-weight:800;color:var(--sand)}
@@ -433,15 +435,20 @@ function viewHome() {
   MOODS.forEach(function (m, i) { h += '<button data-act="hmood" data-arg="'+i+'">'+face(i)+'<span>'+m.label+"</span></button>"; });
   h += "</div></div>";
   h += '<div class="stats">'+stat(8,"道自查题")+stat(3,"个真实故事")+stat(4,"支视频短片")+stat(9,"个沟通主题")+"</div>";
-  h += '<div class="sec-head"><div><div class="sec-kicker">Your Journey · 你的旅程</div><div class="sec-title">六站康复旅程</div></div><span class="sec-side">按自己的节奏走</span></div>';
+  h += '<div class="trail">'
+    + '<div class="trail-head"><div><div class="trail-eyebrow">Your Journey · 你的旅程</div><div class="trail-title">六站康复旅程</div></div><span class="trail-side">按自己的节奏走</span></div>'
+    + '<div class="trail-rows">'
+    + '<svg class="trail-canvas" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M 8.5 8.33 Q 50 16.67 91.5 25 T 8.5 41.67 T 91.5 58.33 T 8.5 75 T 91.5 91.67" fill="none" stroke="rgba(233,196,106,.55)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.2 2.9" pathLength="100" vector-effect="non-scaling-stroke"/></svg>'
+    + '<svg class="trail-deco" viewBox="0 0 160 160" aria-hidden="true"><g fill="none" stroke="rgba(245,241,230,.09)" stroke-width="1"><circle cx="120" cy="30" r="20"/><circle cx="120" cy="30" r="34"/><circle cx="120" cy="30" r="48"/></g></svg>';
   var KICKS = ["STEP 01 · 觉察","STEP 02 · 记录","STEP 03 · 共鸣","STEP 04 · 理解","STEP 05 · 沟通","STEP 06 · 求助"];
-  h += '<div class="journey">';
   MODULES.forEach(function (m, i) {
-    h += '<button class="stop" data-act="mod" data-arg="'+m.key+'"><span class="stop-node">0'+(i+1)+'</span><span class="stop-body"><span class="stop-kicker">'+KICKS[i]+'</span><span class="stop-title">'+m.title+'</span><span class="stop-desc">'+m.desc+'</span></span><span class="stop-arrow">'+I(P.chev,16)+"</span></button>";
+    var node = '<span class="trail-node">'+I(P[m.icon],18)+'<b>0'+(i+1)+'</b></span>';
+    var label = '<span class="trail-label"><span class="trail-step">'+KICKS[i]+'</span><span class="trail-name">'+m.title+'</span><span class="trail-desc">'+m.desc+'</span></span>';
+    h += '<button class="trail-stop '+(i % 2 ? "right" : "left")+'" data-act="mod" data-arg="'+m.key+'">'+(i % 2 ? label + node : node + label)+'</button>';
   });
-  h += "</div>";
-  h += '<div class="quote-hero"><span class="qmark">&rdquo;</span><span class="qk">Daily Note · 每日一句</span><div class="qt">康复不是回到过去，而是带着经验重新出发。</div></div>';
+  h += "</div></div>";
   h += accountCard();
+  h += '<div class="quote-hero"><span class="qmark">&rdquo;</span><span class="qk">Daily Note · 每日一句</span><div class="qt">康复不是回到过去，而是带着经验重新出发。</div></div>';
   h += '<div class="foot"><span class="mut">故事来自公开报道 · 对话为内置演示 · 非医疗诊断</span><span class="mut">心里韧带 · <a href="https://github.com/mtjvmysnk9-tech/xinli-ligand-app/issues" target="_blank" rel="noopener">在 GitHub 上反馈</a></span></div>';
   return h + "</div>";
 }
