@@ -6,71 +6,111 @@
 <title>心里韧带</title>
 <style>
 :root{
-  --brand:#2F9E8F; --brand-deep:#22806F; --brand-soft:#EAF6F3;
-  --bg:#F6F4EF; --card:#FFFFFF; --ink:#22333B; --sub:#51666F; --mut:#8A9BA3;
-  --line:#E5E1D8; --warm:#E9A23B; --green:#3BA55D; --blue:#7BA7C9; --gray:#9AA7AD; --lgreen:#8FCB9B;
+  --brand:#2F9E8F; --brand-deep:#1C6B5E; --brand-soft:#E7F3EF;
+  --forest:#0F3D36; --amber:#E9A23B; --sand:#E9C46A;
+  --bg:#F6F4EF; --card:#FFFFFF; --ink:#20342E; --sub:#4E6560; --mut:#8AA09A;
+  --line:rgba(23,64,55,.12); --warm:#E9A23B; --green:#3BA55D; --blue:#7BA7C9; --gray:#9AA7AD; --lgreen:#8FCB9B;
   --danger:#D64545; --danger-bg:#FBEDED; --warn:#B97D10; --warn-bg:#FBF3E9;
 }
 *{box-sizing:border-box} html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font:14px/1.6 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
-#app{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:var(--bg)}
+body{background:radial-gradient(560px 280px at 88% -80px,rgba(47,158,143,.14),transparent 70%),radial-gradient(460px 300px at -12% 34%,rgba(233,162,59,.10),transparent 70%),var(--bg);background-attachment:fixed;color:var(--ink);font:14px/1.6 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#app{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:transparent}
 button{font:inherit;color:inherit}
-.nav{position:relative;flex:0 0 48px;display:flex;align-items:center;justify-content:center;background:var(--card);border-bottom:1px solid var(--line)}
-.nav h1{font-size:16px;font-weight:600;margin:0;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nav .back{position:absolute;left:6px;top:8px;width:32px;height:32px;border:none;background:none;border-radius:999px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--sub)}
+.nav{position:relative;flex:0 0 50px;display:flex;align-items:center;justify-content:center;background:rgba(246,244,239,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);z-index:5}
+.nav h1{font-size:16px;font-weight:800;letter-spacing:.5px;margin:0;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav .back{position:absolute;left:6px;top:9px;width:32px;height:32px;border:none;background:none;border-radius:999px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--sub)}
 .nav .capsule{position:absolute;right:10px;display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--ink)}
 .nav .capsule .div{width:1px;height:14px;background:var(--line)}
-main{flex:1;overflow-y:auto;padding:14px 14px 20px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
-.tabbar{flex:0 0 auto;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabbar button{flex:1;border:none;background:none;padding:8px 0 9px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--mut);cursor:pointer}
-.tabbar button.on{color:var(--brand);font-weight:600}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+main{flex:1;overflow-y:auto;padding:14px 14px 22px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+.tabbar{flex:0 0 auto;display:flex;gap:2px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:5px 6px calc(7px + env(safe-area-inset-bottom))}
+.tabbar button{flex:1;border:none;background:none;padding:7px 0 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--mut);cursor:pointer;border-radius:16px}
+.tabbar button.on{color:var(--brand-deep);font-weight:700;background:var(--brand-soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 14px 30px -26px rgba(11,43,38,.45)}
 .col{display:flex;flex-direction:column;gap:8px}
 .row{display:flex;align-items:center;gap:8px}
 .between{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.h{font-size:15px;font-weight:700}
+.h{font-size:16px;font-weight:800;letter-spacing:.2px}
 .sub{font-size:12px;color:var(--sub)}
 .mut{font-size:11px;color:var(--mut)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.mod{ text-align:left;display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.mod{text-align:left;display:flex;flex-direction:column;gap:6px;padding:13px;border-radius:16px;border:1px solid var(--line);background:var(--card);cursor:pointer;box-shadow:0 12px 24px -22px rgba(11,43,38,.5)}
 .mod .ic{color:var(--brand)}
-.btn{border:none;border-radius:999px;padding:11px 16px;font-size:13px;font-weight:600;cursor:pointer;background:var(--brand);color:#fff}
-.btn.quiet{background:#EFECE4;color:var(--ink)}
-.btn.danger{background:var(--danger)}
+.btn{border:none;border-radius:999px;padding:12px 18px;font-size:13px;font-weight:700;letter-spacing:.3px;cursor:pointer;background:linear-gradient(135deg,#1C6B5E,#2F9E8F);color:#fff;box-shadow:0 12px 22px -12px rgba(28,107,94,.65)}
+.btn.quiet{background:#ECE8DE;color:var(--ink);box-shadow:none}
+.btn.danger{background:var(--danger);box-shadow:0 12px 22px -12px rgba(214,69,69,.6)}
 .btn:disabled{opacity:.5;cursor:default}
-.chip{border-radius:999px;border:1px solid var(--line);padding:6px 14px;font-size:12px;cursor:pointer;background:none;color:var(--sub)}
-.chip.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-deep);font-weight:600}
-.opt{width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:13px;cursor:pointer;background:var(--card)}
-.quote{border-left:3px solid var(--brand);border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.7;background:#F4F1EA;color:var(--sub)}
-.li{display:flex;gap:8px;font-size:12px;line-height:1.6;color:var(--sub)}
+.btn-ghost{border:1px solid rgba(245,241,230,.4);background:rgba(245,241,230,.10);color:#F5F1E6;border-radius:999px;padding:12px 16px;font-size:13px;font-weight:600;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.chip{border-radius:999px;border:1px solid var(--line);padding:6px 14px;font-size:12px;cursor:pointer;background:var(--card);color:var(--sub)}
+.chip.on{background:var(--brand-soft);border-color:rgba(47,158,143,.45);color:var(--brand-deep);font-weight:700}
+.opt{width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13px;cursor:pointer;background:#FFFEFB;box-shadow:0 8px 18px -16px rgba(11,43,38,.4)}
+.quote{border-left:3px solid var(--amber);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.75;background:#F5F0E4;color:var(--sub)}
+.li{display:flex;gap:8px;font-size:12px;line-height:1.65;color:var(--sub)}
 .li .dot{flex:0 0 5px;width:5px;height:5px;border-radius:999px;margin-top:7px;background:var(--brand)}
-.moods{display:flex;justify-content:space-between}
-.moods button{display:flex;flex-direction:column;align-items:center;gap:4px;border:none;background:none;padding:4px 2px;cursor:pointer;font-size:11px;color:var(--mut);border-radius:10px}
-.moods button.sel{outline:2px solid currentColor}
+.moods{display:flex;justify-content:space-between;margin-top:8px}
+.moods button{display:flex;flex-direction:column;align-items:center;gap:4px;border:none;background:none;padding:5px 3px;cursor:pointer;font-size:11px;color:var(--mut);border-radius:12px}
+.moods button.sel{outline:2px solid currentColor;outline-offset:-1px;background:#FFFDF7}
 input[type=range]{width:100%;accent-color:var(--brand)}
-textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:12px;background:#FAF8F3;color:var(--ink);resize:none}
-.pbar{height:4px;border-radius:999px;background:#EFECE4}
-.pbar>div{height:4px;border-radius:999px;background:var(--brand)}
-.storybtn{ text-align:left;cursor:pointer;gap:6px}
+textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px;font:inherit;font-size:12px;background:#FBF9F3;color:var(--ink);resize:none}
+.pbar{height:5px;border-radius:999px;background:#E9E4D8;overflow:hidden}
+.pbar>div{height:5px;border-radius:999px;background:linear-gradient(90deg,#1C6B5E,#2F9E8F)}
+.storybtn{text-align:left;cursor:pointer;gap:6px;background:linear-gradient(180deg,#FFFFFF,#FDFBF4)}
 .fade{animation:fade .18s ease-out}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){.fade{animation:none}}
 .ok{color:var(--green);font-size:11px}
 svg{display:block}
-.para{font-size:13px;line-height:1.85;color:var(--sub)}
+.para{font-size:13px;line-height:1.9;color:var(--sub)}
 .src{font-size:11px;color:var(--brand-deep);text-decoration:none;word-break:break-all}
 .src:hover{text-decoration:underline}
-.bubble{border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.7;max-width:94%;display:flex;flex-direction:column;gap:6px}
-.bubble.user{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:4px}
-.bubble.bot{align-self:flex-start;background:#F4F1EA;color:var(--ink);border-bottom-left-radius:4px}
+.bubble{border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.7;max-width:94%;display:flex;flex-direction:column;gap:6px}
+.bubble.user{align-self:flex-end;background:linear-gradient(135deg,#1C6B5E,#2F9E8F);color:#fff;border-bottom-right-radius:4px}
+.bubble.bot{align-self:flex-start;background:#F2EDE1;color:var(--ink);border-bottom-left-radius:4px}
 .chatq{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
 .chatq .chip{flex:0 0 auto;white-space:nowrap;background:var(--card)}
 .composer{position:sticky;bottom:0;display:flex;gap:8px;background:var(--bg);padding:8px 0 2px;z-index:2}
 .composer input{flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;padding:10px 14px;font:inherit;font-size:13px;background:var(--card);color:var(--ink)}
 .composer .btn{padding:10px 18px;flex:0 0 auto}
 .typing{color:var(--mut);font-size:12px;padding:2px}
-.videobox{position:relative;width:100%;padding-top:62%;background:#111;border-radius:12px;overflow:hidden}
+.videobox{position:relative;width:100%;padding-top:62%;background:#111;border-radius:14px;overflow:hidden}
 .videobox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* ===== Wild Journey 视觉层：深林渐变 · 地形线 · 旅程路径 ===== */
+.hero{position:relative;margin:-14px -14px 0;padding:24px 22px 46px;border-radius:0 0 30px 30px;overflow:hidden;color:#F5F1E6;background:linear-gradient(158deg,#0A2A25 0%,#0F3D36 40%,#176050 78%,#2E9587 128%)}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(320px 200px at 84% 4%,rgba(233,196,106,.30),transparent 62%);pointer-events:none}
+.hero-art{position:absolute;left:0;right:0;bottom:0;width:100%;height:70%;pointer-events:none}
+.hero-kicker{position:relative;display:flex;align-items:center;gap:7px;font-size:10px;letter-spacing:2.6px;font-weight:800;color:var(--sand);text-transform:uppercase}
+.hero-kicker::before{content:"";width:6px;height:6px;border-radius:999px;background:var(--sand);box-shadow:0 0 12px rgba(233,196,106,.9)}
+.hero-title{position:relative;margin:14px 0 10px;font-size:30px;line-height:1.34;font-weight:900;letter-spacing:1px;text-shadow:0 3px 24px rgba(0,0,0,.22)}
+.hero-title em{font-style:normal;color:var(--sand)}
+.hero-sub{position:relative;max-width:310px;font-size:12.5px;line-height:1.8;color:rgba(245,241,230,.82)}
+.hero-actions{position:relative;display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.hero .btn{background:#F5F1E6;color:#0F3D36;box-shadow:0 14px 26px -14px rgba(0,0,0,.5)}
+.moodcard{position:relative;z-index:3;margin-top:-32px;padding:14px 14px 12px;border-radius:20px;border:1px solid rgba(23,64,55,.10);background:linear-gradient(180deg,#FFFFFF,#FDFAF3);box-shadow:0 26px 44px -30px rgba(10,42,37,.65)}
+.cap-kicker{font-size:9px;letter-spacing:2px;font-weight:800;color:var(--amber)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{border-radius:16px;padding:11px 4px 9px;text-align:center;color:#F5F1E6;background:linear-gradient(160deg,#0F3D36,#15584C)}
+.stat b{display:block;font-size:19px;font-weight:900;color:var(--sand);line-height:1.2}
+.stat span{font-size:9.5px;letter-spacing:.6px;color:rgba(245,241,230,.72)}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;margin:8px 2px 0}
+.sec-kicker{font-size:9.5px;letter-spacing:2.2px;font-weight:800;color:var(--amber);text-transform:uppercase}
+.sec-title{font-size:18px;font-weight:900;letter-spacing:.5px;line-height:1.35}
+.sec-side{font-size:10.5px;color:var(--mut);padding-bottom:2px}
+.journey{display:flex;flex-direction:column;gap:12px}
+.stop{position:relative;display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 14px;cursor:pointer;box-shadow:0 16px 28px -26px rgba(11,43,38,.55);transition:transform .15s ease}
+.stop:active{transform:scale(.98)}
+.stop:not(:last-child)::after{content:"";position:absolute;left:33px;top:100%;height:12px;border-left:2px dashed rgba(47,158,143,.4)}
+.stop-node{flex:0 0 40px;width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;letter-spacing:.5px;color:#F5F1E6;background:linear-gradient(145deg,#0F3D36,#2F9E8F);box-shadow:0 10px 18px -10px rgba(15,61,54,.7)}
+.stop:nth-child(even) .stop-node{background:linear-gradient(145deg,#A8740C,#E9C46A);color:#241B04;box-shadow:0 10px 18px -10px rgba(169,116,12,.6)}
+.stop-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.stop-kicker{font-size:9px;letter-spacing:1.6px;font-weight:800;color:var(--mut)}
+.stop-title{font-size:14.5px;font-weight:800;color:var(--ink);letter-spacing:.2px}
+.stop-desc{font-size:11px;color:var(--sub)}
+.stop-arrow{flex:0 0 auto;color:var(--mut)}
+.quote-hero{position:relative;overflow:hidden;border-radius:20px;padding:20px 18px 18px;color:#F5F1E6;background:linear-gradient(150deg,#0F3D36,#176050 62%,#1F7A66);box-shadow:0 22px 38px -28px rgba(11,43,38,.7)}
+.quote-hero .qmark{position:absolute;right:10px;top:-14px;font:900 84px/1 Georgia,"Songti SC",serif;color:rgba(233,196,106,.16);pointer-events:none}
+.qk{font-size:9.5px;letter-spacing:2.2px;font-weight:800;color:var(--sand)}
+.qt{font-family:"Noto Serif SC","Songti SC","STSong",serif;font-size:15.5px;line-height:1.85;margin-top:8px;letter-spacing:.4px}
+.foot{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:4px 0 2px}
+.foot a{color:var(--brand-deep);text-decoration:none;font-size:11px;border-bottom:1px dotted rgba(28,107,94,.4)}
 </style>
 </head>
 <body>
@@ -370,18 +410,40 @@ function trend() {
 function lis(items, color) { return items.map(function (t) { return '<div class="li"><span class="dot" style="background:'+color+'"></span><span>'+esc(t)+"</span></div>"; }).join(""); }
 
 function viewHome() {
+  function stat(n, label) { return '<div class="stat"><b>'+n+'</b><span>'+label+'</span></div>'; }
   var h = '<div class="col fade">';
-  h += '<div class="card row" style="gap:12px">'+logo(40)+'<div class="col" style="gap:3px"><div class="h">心里韧带</div><div class="sub">身体在康复，心也在慢慢恢复力量。</div></div></div>';
-  h += '<div class="card col"><div class="between"><span class="sub" style="font-weight:700">今天感觉怎么样？</span><span class="mut">点一点，去记录</span></div><div class="moods">';
+  h += '<div class="hero">'
+    + '<svg class="hero-art" viewBox="0 0 480 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'
+    + '<g fill="none" stroke="rgba(245,241,230,.09)" stroke-width="1">'
+    + '<path d="M-30 66c80 0 80 30 160 30s80-46 160-46 80 36 160 36 80-20 90-20"/>'
+    + '<path d="M-30 96c80 0 80 30 160 30s80-46 160-46 80 36 160 36 80-20 90-20"/>'
+    + '<path d="M-30 126c80 0 80 30 160 30s80-46 160-46 80 36 160 36 80-20 90-20"/>'
+    + '</g>'
+    + '<circle cx="376" cy="58" r="25" fill="rgba(233,196,106,.9)"/>'
+    + '<path d="M0 238 L80 166 L140 212 L218 128 L300 208 L372 158 L480 230 L480 300 L0 300 Z" fill="rgba(8,36,31,.45)"/>'
+    + '<path d="M0 264 L66 208 L142 254 L234 184 L320 254 L404 212 L480 258 L480 300 L0 300 Z" fill="rgba(5,26,22,.6)"/>'
+    + '<path d="M118 266 C152 240 128 214 178 204 C228 194 200 168 246 156" fill="none" stroke="#E9C46A" stroke-width="2.4" stroke-dasharray="1 8" stroke-linecap="round"/>'
+    + '</svg>'
+    + '<div class="hero-kicker">Back in Play · 心里韧带</div>'
+    + '<div class="hero-title">受伤之后，<br>心也要重新<br><em>学会起跑</em>。</div>'
+    + '<div class="hero-sub">给受伤运动员的康复心理支持。沿着六站旅程：自查状态、记录情绪、读真实的复出故事，一步步找回站上赛场的底气。</div>'
+    + '<div class="hero-actions"><button class="btn" data-act="mod" data-arg="check">开始心理自查</button><button class="btn-ghost" data-act="tab" data-arg="journal">先记一笔心情</button></div>'
+    + '</div>';
+  h += '<div class="moodcard"><div class="between"><div class="col" style="gap:1px"><span class="cap-kicker">TODAY · 今天</span><span class="sub" style="font-weight:800;color:var(--ink);font-size:13px">今天感觉怎么样？</span></div><span class="mut">点一点 · 去记录</span></div><div class="moods">';
   MOODS.forEach(function (m, i) { h += '<button data-act="hmood" data-arg="'+i+'">'+face(i)+'<span>'+m.label+"</span></button>"; });
   h += "</div></div>";
-  h += accountCard();
-  h += '<div class="grid">';
-  MODULES.forEach(function (m) { h += '<button class="mod" data-act="mod" data-arg="'+m.key+'"><span class="ic">'+I(P[m.icon])+'</span><span class="sub" style="font-weight:700;color:var(--ink)">'+m.title+'</span><span class="mut">'+m.desc+"</span></button>"; });
+  h += '<div class="stats">'+stat(8,"道自查题")+stat(3,"个真实故事")+stat(4,"支视频短片")+stat(9,"个沟通主题")+"</div>";
+  h += '<div class="sec-head"><div><div class="sec-kicker">Your Journey · 你的旅程</div><div class="sec-title">六站康复旅程</div></div><span class="sec-side">按自己的节奏走</span></div>';
+  var KICKS = ["STEP 01 · 觉察","STEP 02 · 记录","STEP 03 · 共鸣","STEP 04 · 理解","STEP 05 · 沟通","STEP 06 · 求助"];
+  h += '<div class="journey">';
+  MODULES.forEach(function (m, i) {
+    h += '<button class="stop" data-act="mod" data-arg="'+m.key+'"><span class="stop-node">0'+(i+1)+'</span><span class="stop-body"><span class="stop-kicker">'+KICKS[i]+'</span><span class="stop-title">'+m.title+'</span><span class="stop-desc">'+m.desc+'</span></span><span class="stop-arrow">'+I(P.chev,16)+"</span></button>";
+  });
   h += "</div>";
-  h += '<div class="card row" style="gap:10px"><span style="color:var(--warm)">'+I(P.spark,18)+'</span><div class="col" style="gap:2px"><span class="mut">每日一句</span><span class="sub">康复不是回到过去，而是带着经验重新出发。</span></div></div>';
-  h += '<div class="mut" style="text-align:center">故事来自公开报道 · 对话为内置演示 · 非医疗诊断</div></div>';
-  return h;
+  h += '<div class="quote-hero"><span class="qmark">&rdquo;</span><span class="qk">Daily Note · 每日一句</span><div class="qt">康复不是回到过去，而是带着经验重新出发。</div></div>';
+  h += accountCard();
+  h += '<div class="foot"><span class="mut">故事来自公开报道 · 对话为内置演示 · 非医疗诊断</span><span class="mut">心里韧带 · <a href="https://github.com/mtjvmysnk9-tech/xinli-ligand-app/issues" target="_blank" rel="noopener">在 GitHub 上反馈</a></span></div>';
+  return h + "</div>";
 }
 function viewCheck() {
   var h = '<div class="col fade">';
