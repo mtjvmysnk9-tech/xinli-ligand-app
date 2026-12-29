@@ -46,8 +46,8 @@ on conflict (key) do update set value = excluded.value;
 | POST `/api/auth/login` | 普通账号登录；账号等于 `ADMIN_USER` 且密码等于 `ADMIN_PASS` 时发管理员令牌（状态在 `v1.<exp>.<hmac>` 里，12 小时，不落库） |
 | POST `/api/auth/logout`、GET `/api/session` | 退出（删会话行）/ 校验令牌换身份 |
 | GET `/api/chat/status` | 只回两个模型「配没配、用哪个模型」：`{ok, providers:{doubao:{configured,model}, deepseek:{configured,model}}}`，永不回 Key；无需登录 |
-| POST `/api/chat` | 沟通支持云端对话（必须带会话令牌：游客 / 账号 / 管理员都行；每令牌 5 分钟 20 次、整站 300 次）：`{provider:"doubao"|"deepseek", role:"parent"|"teacher"|"coach", messages:[{role:"user"|"assistant", content}]}`（1–20 条、单条 ≤1000 字、合计 ≤8000 字、最后一条必须是 user），只转发最近对话、**不落库不打日志**；回 `{ok, provider, model, reply, sources:[{title,url}], searched}`；未配 Key → 503 `chat_not_configured`，上游失败 → 502 `chat_upstream_error` + `reason`（auth/balance/rate_limit/bad_request/network/empty/upstream），超时 45 秒 → 504 `chat_timeout` |
+| POST `/api/chat` | 支持页云端对话（必须带会话令牌：游客 / 账号 / 管理员都行；每令牌 5 分钟 20 次、整站 300 次）：`{provider:"doubao"|"deepseek", messages:[{role:"user"|"assistant", content}]}`（1–20 条、单条 ≤1000 字、合计 ≤8000 字、最后一条必须是 user；系统提示固定为第一人称心理支持助手），只转发最近对话、**不落库不打日志**；回 `{ok, provider, model, reply, sources:[{title,url}], searched}`；未配 Key → 503 `chat_not_configured`，上游失败 → 502 `chat_upstream_error` + `reason`（auth/balance/rate_limit/bad_request/network/empty/upstream），超时 45 秒 → 504 `chat_timeout` |
 | POST `/api/admin/login` | `admin.html` 的管理员登录 |
 | GET `/api/admin/stats`、GET `/api/admin/feedback` | 仅管理员令牌：人数统计（只有数字）/ 匿名反馈列表（最新 200 条） |
 
-前端（`index.html`、`admin.html`）按域名选基址：任何公网 `http(s)` 域名（GitHub Pages、Netlify 镜像等）走上面的 Supabase 地址；`localhost/127.0.0.1/局域网 IP` 走本地 `/functions/v1/app`（`dev/serve-local.mjs`）；`file://` 直接双击按离线模式（不弹登录门，反馈不能提交，沟通支持用内置演示）。
+前端（`index.html`、`admin.html`）按域名选基址：任何公网 `http(s)` 域名（GitHub Pages、Netlify 镜像等）走上面的 Supabase 地址；`localhost/127.0.0.1/局域网 IP` 走本地 `/functions/v1/app`（`dev/serve-local.mjs`）；`file://` 直接双击按离线模式（不弹登录门，反馈不能提交，支持页对话用内置演示）。

@@ -267,7 +267,7 @@ console.log("沟通支持 · 云端对话（豆包 / DeepSeek · 联网）");
     ok("豆包上游地址是火山方舟 chat/completions", !!dcall && dcall.url === "https://ark.cn-beijing.volces.com/api/v3/chat/completions");
     ok("豆包请求带 Bearer Key 与 web_search_options，且不混自定义 tools", dcall.init.headers.authorization === "Bearer test-ark-key-1" && dcall.body.web_search_options && typeof dcall.body.web_search_options === "object" && !("tools" in dcall.body));
     ok("豆包请求关闭深度思考并限制输出长度", dcall.body.thinking && dcall.body.thinking.type === "disabled" && dcall.body.max_completion_tokens === 1200);
-    ok("豆包 messages = 系统提示 + 历史；系统提示含 12356、联网规则与家长身份", dcall.body.messages[0].role === "system" && dcall.body.messages[0].content.includes("12356") && dcall.body.messages[0].content.includes("联网") && dcall.body.messages[0].content.includes("家长") && dcall.body.messages.length === 2 && dcall.body.messages[1].content === sampleHistory[0].content);
+    ok("豆包 messages = 系统提示 + 历史；系统提示含 12356、联网规则与第一人称设定", dcall.body.messages[0].role === "system" && dcall.body.messages[0].content.includes("12356") && dcall.body.messages[0].content.includes("联网") && dcall.body.messages[0].content.includes("第一人称") && dcall.body.messages[0].content.includes("青少年运动员本人") && dcall.body.messages.length === 2 && dcall.body.messages[1].content === sampleHistory[0].content);
 
     // 对话内容不落库：settings 之外的表现在都没被聊天接口写过
     ok("云端对话不写任何表（sessions 只有游客那一行，feedback/visits 为空）", dba.engine.tables.feedback.length === 0 && dba.engine.tables.visits.length === 0 && dba.engine.tables.users.length === 0 && dba.engine.tables.sessions.length === 1);
@@ -282,8 +282,8 @@ console.log("沟通支持 · 云端对话（豆包 / DeepSeek · 联网）");
     const dbbToken = await guestToken(dbb);
     calls.length = 0;
     reply = () => ({ status: 200, json: { choices: [{ message: { content: "按你配置的模型回答。", annotations: [] } }] } });
-    const d2 = await dbb.post("/api/chat", { provider: "doubao", role: "coach", messages: [{ role: "user", content: "队员害怕做动作" }] }, auth(dbbToken));
-    ok("DOUBAO_MODEL 覆盖模型名；系统提示切到教练身份", d2.status === 200 && calls[0].body.model === "doubao-seed-2-0-lite-260115" && calls[0].body.messages[0].content.includes("教练"));
+    const d2 = await dbb.post("/api/chat", { provider: "doubao", role: "coach", messages: [{ role: "user", content: "我害怕做动作" }] }, auth(dbbToken));
+    ok("DOUBAO_MODEL 覆盖模型名；多传的 role 被忽略，系统提示始终第一人称", d2.status === 200 && calls[0].body.model === "doubao-seed-2-0-lite-260115" && calls[0].body.messages[0].content.includes("第一人称") && !calls[0].body.messages[0].content.includes("教练，帮助"));
 
     // 只配 DeepSeek：Key 由 env 注入口给（模拟 Supabase Secrets），来源解析去重、过滤非 http
     const dsk = makeApp(settingsOf(), { ADMIN_USER: "admin", ADMIN_PASS: "xinli-admin-test-2026", DEEPSEEK_API_KEY: "test-ds-key-1" });
@@ -304,7 +304,7 @@ console.log("沟通支持 · 云端对话（豆包 / DeepSeek · 联网）");
     const dscall = calls[0];
     ok("DeepSeek 上游地址是 api.deepseek.com，带 Bearer Key", !!dscall && dscall.url === "https://api.deepseek.com/chat/completions" && dscall.init.headers.authorization === "Bearer test-ds-key-1");
     ok("DeepSeek 请求带 deepseek_web_search / deepseek_read_url + safety_check + 关闭思考", dscall.body.model === "deepseek-flash" && dscall.body.tools.some(t => t.type === "deepseek_web_search") && dscall.body.tools.some(t => t.type === "deepseek_read_url") && dscall.body.safety_check.level === "high" && dscall.body.thinking.type === "disabled" && dscall.body.max_tokens === 1200);
-    ok("DeepSeek messages 带北京时间日期的 latest_reminder", dscall.body.messages[0].role === "system" && dscall.body.messages[0].content.includes("老师") && dscall.body.messages[1].role === "latest_reminder" && new RegExp("^" + bjDay(Date.now()) + ",星期[日一二三四五六],中国,Web,中文$").test(dscall.body.messages[1].content), dscall.body.messages[1] && dscall.body.messages[1].content);
+    ok("DeepSeek messages 带北京时间日期的 latest_reminder", dscall.body.messages[0].role === "system" && dscall.body.messages[0].content.includes("第一人称") && dscall.body.messages[1].role === "latest_reminder" && new RegExp("^" + bjDay(Date.now()) + ",星期[日一二三四五六],中国,Web,中文$").test(dscall.body.messages[1].content), dscall.body.messages[1] && dscall.body.messages[1].content);
 
     // 多轮：历史原样转发；没有 annotations 但 server_tool_calls 也算已联网
     calls.length = 0;

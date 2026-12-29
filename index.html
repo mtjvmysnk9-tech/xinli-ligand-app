@@ -280,108 +280,73 @@ var ARTICLES = [
     sections:[{ h:"为什么会波动", items:["进步有平台期，努力暂时看不到回报","生活被训练和复查切碎，失去「正常感」","睡眠、疼痛和激素都在影响情绪"] },
       { h:"可以怎么做", items:["用记录把波动画出来：你会发现低谷总会过去","给情绪起名字：「今天是沮丧，不是我不好」","波动大的日子，把目标降到「完成最小一步」"] }] }
 ];
-var SITUATIONS = [
-  { id:"p1", role:"parent", title:"孩子说「我不想再练了」",
-    dos:["先接住情绪：「听起来你最近真的很累。」","问问「不想练」背后是怕、是累，还是失落","把决定暂缓：先休息几天，再一起聊"],
-    avoid:["「这点伤就放弃？」","马上讲道理、加报训练班"], say:"练不练我们慢慢商量，我先想知道你最近心里是什么感觉。" },
-  { id:"p2", role:"parent", title:"孩子康复期情绪低落、易怒",
-    dos:["看见情绪背后的努力：「你一直在坚持，很辛苦。」","保持日常节奏，邀请散步、做饭等轻活动","持续两周以上明显低落，联系心理老师或医生"],
-    avoid:["「别想太多就好了」","把情绪当成「不听话」"], say:"你不用马上好起来，我陪你慢慢来。" },
-  { id:"t1", role:"teacher", title:"学生因伤免修体育，觉得被孤立",
-    dos:["提供替代参与：计时员、战术分析、队刊记录","和体育老师沟通「渐进回归」安排","私下关心，避免当众特殊化"],
-    avoid:["当众宣布「他不能上」","把他完全排除在体育活动之外"], say:"球队不只有上场的人，你的位置也很重要。" },
-  { id:"t2", role:"teacher", title:"学生担心「落后了」而焦虑",
-    dos:["承认压力真实存在：「担心进度是很正常的。」","一起拆小目标，把「追上」变成「今天完成什么」","与家长沟通，降低短期成绩期待"],
-    avoid:["「别担心，没事的」一句带过","用排名和进度继续施压"], say:"健康是 1，成绩是后面的 0。我们先把 1 立稳。" },
-  { id:"c1", role:"coach", title:"队员做动作时害怕、收着练",
-    dos:["把动作拆级，让队员自己控制升级节奏","肯定「说出害怕」是负责任的表现","与康复师对齐进度，不抢跑"],
-    avoid:["「别怂，大胆做！」","用全队等待来施压"], say:"害怕说明你在认真保护自己，我们一级一级来。" },
-  { id:"c2", role:"coach", title:"队员急于复出，想跳过康复步骤",
-    dos:["约定客观复出标准：力量、动作质量、心理准备度都达标","用「先训练、再替补、再首发」的缓冲路径","讲清楚：心理准备也是复出标准的一部分"],
-    avoid:["被求战心切带着走","「想上就上」"], say:"我比谁都想你回来，但我们要一起稳稳地回来。" }
-];
-var ROLES = [{ key:"parent", label:"家长" },{ key:"teacher", label:"老师" },{ key:"coach", label:"教练" }];
-var CHAT_GREET = {
-  parent:"你好，我是「心里韧带」沟通教练。告诉我孩子最近的情况，我们一起想怎么回应。",
-  teacher:"你好，我是沟通教练。说说这个学生的情况，我们一起想怎么支持他。",
-  coach:"你好，我是沟通教练。说说队员的情况，我们一起想怎么带他回到训练。"
-};
-var CHAT_HINT = { parent:"孩子最近让你最担心的是什么？", teacher:"这个学生最近的状态怎么样？", coach:"队员现在卡在哪个环节？" };
-var CHAT_CHIPS = {
-  parent:["孩子说「我不想再练了」","孩子最近情绪很低落、易怒","孩子害怕再次受伤，不敢做动作","怎么开口和孩子聊康复？"],
-  teacher:["学生因伤免修体育，觉得被孤立","学生担心落后了，很焦虑","学生害怕再次受伤","怎么和学生聊他的伤？"],
-  coach:["队员做动作时害怕、收着练","队员急于复出，想跳过康复步骤","队员说想放弃","怎么和队员谈复出安排？"]
-};
+var CHAT_GREET = "你好，我是「心里韧带」的心理支持助手。受伤之后，心里的害怕、烦躁、委屈，都可以在这里说给我听。";
+var CHAT_HINT = "最近最让你难受的是什么？";
+var CHAT_CHIPS = ["我不想再练了，怎么办？","我怕再受伤，不敢做动作","康复好慢，我好着急","总觉得自己被队友落下了","晚上睡不着怎么办？"];
 var CHAT_TOPICS = [
-  { id:"giveup", kws:["不想练","不想再练","不练","不愿练","不想去","放弃","退役","退队","不想滑","不想打","不去了"],
-    sit:{parent:"p1"},
-    lead:"听到「不想练了」，先别急着纠正。这句话背后通常是怕、累或失落，而不是真的不爱这项运动了。",
-    dos:["先接住情绪：「听起来你最近真的很累。」","问问「不想练」背后是怕、是累，还是失落","把决定暂缓：先休息几天，再一起聊"],
-    avoid:["「这点伤就放弃？」","马上讲道理、加报训练班"],
-    say:{ parent:"练不练我们慢慢商量，我先想知道你最近心里是什么感觉。", teacher:"要不要继续，我们一起看看再说。我更想知道你最近经历了什么。", coach:"队伍的位置给你留着。先说说，是身体累，还是心里累？" },
-    follow:"他是在什么情境下说这句话的？训练后、复查后，还是看到队友比赛时？",
-    more:["观察一到两周：记下他情绪低落和稍微轻松的时刻，找规律","找一个他信任的人（心理老师、康复师、好友）先聊聊","如果持续两周以上明显低落、影响睡眠食欲，联系心理老师或医生评估"] },
-  { id:"mood", kws:["低落","易怒","发脾气","烦躁","哭","情绪","抑郁","开心不起来"],
-    sit:{parent:"p2"},
-    lead:"康复期情绪低落、易怒很常见。疼痛、进度慢、失去「正常生活」，都在消耗他的心理能量。情绪不是「不听话」，是他在求救。",
-    dos:["看见情绪背后的努力：「你一直在坚持，很辛苦。」","保持日常节奏，邀请散步、做饭等轻活动","允许他难过，不急着把他「修好」"],
-    avoid:["「别想太多就好了」","把情绪当成叛逆来批评"],
-    say:{ parent:"你不用马上好起来，我陪你慢慢来。", teacher:"最近看起来你挺累的，愿意和我说说吗？不方便也没关系。", coach:"状态有起伏很正常，训练计划我们可以跟着调。" },
+  { id:"giveup", kws:["不想练","不想再练","不练","不愿练","不想去","放弃","退役","退队","不想滑","不想打","不去了","撑不住","坚持不下去"],
+    lead:"听到你说「不想练了」，先别急着否定自己。这句话背后通常是怕、累或委屈，而不是你不够热爱这项运动。",
+    dos:["先允许自己喘口气：跟教练或爸妈说「我想缓一两天」，不是逃跑，是给情绪留空间","问问自己：不想练的念头，是怕、是累，还是觉得没人在乎？","把决定往后放一周，这周只完成最小的目标，比如一次康复练习"],
+    avoid:["骂自己「这点伤就放弃，真没用」","在情绪最差的时候做重大决定"],
+    say:"「我最近真的有点撑不住了，能不能让我先缓几天，再聊下一步？」",
+    follow:"这个念头是在什么时候冒出来的？训练后、复查后，还是看到队友比赛的时候？",
+    more:["连续几天记录心情：看看低落和稍微轻松各在什么时候，找找规律","找一个信得过的人说说：爸妈、朋友、教练或心理老师都行","如果连续两周以上都提不起劲、睡不好吃不下，一定告诉大人或去看医生"] },
+  { id:"mood", kws:["低落","易怒","发脾气","烦躁","很烦","好烦","哭","情绪","抑郁","开心不起来","难过","委屈","心情不好"],
+    lead:"康复期情绪低落、易怒很常见。疼痛、进度慢、失去原本的节奏，都在消耗你的心理能量。情绪不是「不够坚强」，是你的心在喊累。",
+    dos:["对自己说一句：「我一直在坚持，很辛苦，也很了不起」","保持一点日常节奏：出去走走、晒晒太阳、做点喜欢的小事","把情绪写进「情绪与康复记录」：写下来，它就没那么压人了"],
+    avoid:["「别人都能扛，就我矫情」","用猛练、熬夜、刷手机来麻痹情绪"],
+    say:"「我最近心情很差，不是针对谁，我需要一点时间和理解。」",
     follow:"这种状态持续多久了？睡眠和吃饭有没有受影响？",
-    more:["持续两周以上明显低落，或睡眠食欲明显变差，建议联系学校心理老师或医院心理科","把「情绪与康复记录」用起来：每天记一笔，看见波动的形状","减少追问「什么时候能好」，多问「今天感觉怎么样」"] },
+    more:["持续两周以上明显低落、或睡眠食欲明显变差，告诉爸妈、心理老师或医生","每天记一笔心情，看见波动的形状——低谷总会过去","把目标降一点：心情差的日子，完成任务的最小一步就够了"] },
   { id:"fear", kws:["害怕","恐惧","不敢","紧张","收着","怕"],
-    sit:{coach:"c1"},
-    lead:"害怕再次受伤不是胆小，而是大脑在认真保护他。恐惧是受伤后正常的保护反应，要做的不是消灭它，而是听懂它、带着它一级一级往前走。",
-    dos:["给害怕起名字、打分（0–10），看着它变化","阶梯式面对：先看不练，再轻练，再对抗，每一级等害怕明显下降再升级","肯定「说出害怕」是负责任的表现"],
-    avoid:["「别怂，大胆做！」","用全队等待或比赛压力逼他放开"],
-    say:{ parent:"害怕很正常，我们一级一级来，我陪着你。", teacher:"不敢做不是你的错，我们可以先从看和轻练开始。", coach:"害怕说明你在认真保护自己，我们一级一级来。" },
-    follow:"他最怕的是哪个动作或场景？起跳、对抗，还是落地？",
-    more:["和康复师一起把害怕的动作拆成 5 级，从最轻的开始","每一级稳定完成 3–5 次、害怕评分下降一半以上再升级","反复是信息不是失败：退回上一级稳住再来，不抢跑"] },
-  { id:"rush", kws:["急于","急着","想复出","想上场","想比赛","跳过","等不及","着急"],
-    sit:{coach:"c2"},
-    lead:"想快点回来，说明他还热爱这项运动。但跳过康复步骤的复出，身体和心理都更容易再受伤。要把「想上」的心情接住，再把标准立稳。",
-    dos:["约定客观复出标准：力量、动作质量、心理准备度都达标","用「先训练、再替补、再首发」的缓冲路径","讲清楚：心理准备也是复出标准的一部分"],
-    avoid:["被求战心切带着走","「想上就上」"],
-    say:{ parent:"我理解你特别想回去，我们一起把复出的条件列清楚，达标了就去。", teacher:"复出有复出的标准，我们把该做的准备做完，机会来了才接得住。", coach:"我比谁都想你回来，但我们要一起稳稳地回来。" },
-    follow:"他为什么这么急？是有比赛节点，还是怕被队伍落下？",
-    more:["把复出标准写下来，让他自己参与制定，更有掌控感","和康复师对齐进度，用客观数据说话，不靠感觉","给他一个「心理暂停」约定：状态不对可以主动下场，不丢人"] },
-  { id:"isolate", kws:["孤立","不合群","排除","孤独","同学","队友不带"],
-    sit:{teacher:"t1"},
-    lead:"不能一起上场，最容易让人觉得自己「被队伍除名了」。归属感和运动表现一样重要，要给他留一个看得见的位置。",
-    dos:["提供替代参与：计时员、战术分析、队刊记录","和体育老师沟通「渐进回归」安排","私下关心，避免当众特殊化"],
-    avoid:["当众宣布「他不能上」","把他完全排除在体育活动之外"],
-    say:{ parent:"队伍不只有上场的人，你的位置也很重要。我们聊聊还能怎么参与。", teacher:"球队不只有上场的人，你的位置也很重要。", coach:"训练外的视角同样重要——帮我看看大家的落地动作，你的观察很重要。" },
-    follow:"他是自己不想去了，还是感觉别人不带他？",
-    more:["安排一两个队友主动约他参与轻量环节，比公开照顾更自然","让他承担一个具体的小角色（记录、计时、战术板），有任务就有位置","回归那天做一个小小的欢迎，让他知道队伍一直给他留着门"] },
-  { id:"behind", kws:["落后","跟不上","进度","焦虑","成绩","被落下"],
-    sit:{teacher:"t2"},
-    lead:"「被落下了」是康复期最常见的焦虑之一。担心是真实的，先承认它，再把「追上别人」换成「今天完成什么」。",
-    dos:["承认压力真实存在：「担心进度是很正常的。」","一起拆小目标，把「追上」变成「今天完成什么」","与家长沟通，降低短期成绩期待"],
-    avoid:["「别担心，没事的」一句带过","用排名和进度继续施压"],
-    say:{ parent:"健康是 1，成绩是后面的 0。我们先把 1 立稳。", teacher:"健康是 1，成绩是后面的 0。我们先把 1 立稳。", coach:"每个人的恢复节奏不一样，你现在的任务就是把自己的每一步走稳。" },
-    follow:"他最在意的是训练进度、文化课，还是队里的位置？",
-    more:["用记录让他看见自己的进步曲线，哪怕很小","把比较对象从「队友」换成「上周的自己」","伤后状态波动是规律，提前告诉他：平台期不是退步"] },
-  { id:"open", kws:["怎么开口","怎么聊","怎么说","怎么谈","沟通","开场","聊什么"],
-    lead:"开口的前提是让他感到安全：这不是审查，也不是说教，而是「我想懂你」。选对时机，比说对话更重要。",
-    dos:["选一个放松的时刻：散步、坐车、睡前，而不是正式谈话","从观察开始：「我注意到你最近……」，不评判","多听少建议，先让他说完，再问「你希望我怎么帮你」"],
-    avoid:["一上来就问「你什么时候能好」","把谈话变成讲道理"],
-    say:{ parent:"我注意到你最近练完回来都不太说话，我有点担心你。愿意聊聊吗？不想聊也没关系。", teacher:"最近看你状态有点紧，我想知道有没有我能帮上忙的地方。", coach:"今天练完留两分钟，聊聊你最近的感受，不聊技术。" },
-    follow:"你想聊的具体是哪件事？害怕、情绪，还是复出安排？",
-    more:["他沉默时不追问，留一句「想说的时候我都在」","一次只聊一件事，聊完给一个具体的小支持（陪复查、调训练）","谈完后续跟进：「上次说的那件事，后来怎么样了？」"] },
-  { id:"sleep", kws:["失眠","睡不着","睡眠","睡不好","多梦"],
-    lead:"睡眠是康复的「隐形训练」。睡不好，疼痛更敏感、情绪更紧绷、恢复更慢，值得单独认真对待。",
-    dos:["固定作息，睡前一小时离开训练复盘和手机","把担忧写在纸上再上床，告诉大脑「明天再处理」","白天保留轻度活动：散步、拉伸，晒太阳"],
-    avoid:["白天补觉超过一小时","睡前反复讨论康复进度和比赛"],
-    say:{ parent:"睡不好不是你的错，我们一起把睡前这段时间调得松一点。", teacher:"白天如果困，允许自己课间眯十分钟，别硬撑。", coach:"睡眠也是训练的一部分，恢复不够，我们就把量调下来。" },
-    follow:"这种情况持续多久了？是难入睡，还是容易醒？",
-    more:["超过两周且影响白天状态，建议和心理老师或医生聊聊","疼痛影响睡眠时，先和康复师处理疼痛，别只靠忍","记录一周睡眠，找到规律再调整，比盲目尝试更有效"] },
+    lead:"害怕再次受伤不是胆小，是你的大脑在认真保护你。恐惧是受伤后正常的保护反应——不用消灭它，听懂它、带着它一级一级往前走就好。",
+    dos:["给害怕起个名字、打个分（0–10）：看着它变大变小","把害怕的动作拆成几级：先看别人做，再轻轻练，再正常练，每级稳了再升级","肯定自己：说得出害怕，是负责任，不是怂"],
+    avoid:["逼自己「别怂，一咬牙就上了」","为了不让别人等，硬着头皮抢跑"],
+    say:"「这个动作我还有点怕，想先从这里慢慢来，行吗？」",
+    follow:"你最怕的是哪个动作或场景？起跳、急停，还是落地那一下？",
+    more:["和康复师一起把害怕的动作拆成 5 级，从最轻的一级开始","每一级稳定完成 3–5 次、害怕分数降一半再升级","退回上一级不丢人：反复是信息不是失败，稳住再来"] },
+  { id:"rush", kws:["急于","急着","想复出","想上场","想比赛","想回赛场","跳过","等不及","着急","快点好","好得慢","好慢"],
+    lead:"想快点回到场上，说明你真的很热爱它。但跳过康复步骤复出，身体和心理都更容易再受伤。接住这份「想回去」的心情，再把脚步踩稳。",
+    dos:["和教练、康复师一起定复出标准：力量、动作质量、心理准备度都达标","给自己一条缓冲路线：先跟队训练，再替补，再首发","把复出标准写下来，自己参与制定，更有掌控感"],
+    avoid:["看到别人在比赛，就不顾进度自己加练","「想上就上」，把心理准备当成可有可无"],
+    say:"「我特别想尽快回来，我们能不能一起定个时间表，我心里更有底？」",
+    follow:"你这么急，是因为有比赛节点，还是怕被队伍落下？",
+    more:["用客观数据和康复师对齐进度，不靠感觉判断","给自己一个「心理暂停」约定：状态不对可以主动下场，不丢人","每天记录信心分：看着它涨，比盯着倒计时有用"] },
+  { id:"isolate", kws:["孤立","不合群","孤独","被排除","不带我","没人理","没朋友","没人陪"],
+    lead:"不能一起上场，最容易觉得「自己被除名了」。归属感和表现一样重要——队伍里属于你的位置，其实一直留着。",
+    dos:["给自己找一个新的参与方式：计时、记战术、帮队友看动作都算数","跟体育老师或教练说一声你的感受，一起商量怎么渐进回归","找一两个队友私下约着一起练，比一个人闷着好"],
+    avoid:["把自己关起来，谁都不联系","硬撑着装没事"],
+    say:"「我现在不能上，但我想留在队里，有什么我能帮着做的？」",
+    follow:"你是自己不想去，还是觉得大家不带你了？",
+    more:["观察一周：哪个时刻最难受？找到它，才知道该跟谁求助","请教练或班主任帮你安排一个小角色，有任务就有位置","回归那天会来——在那之前，先保住和队友的联系"] },
+  { id:"behind", kws:["落后","跟不上","进度慢","焦虑","成绩","被超过","掉队","被落下","落下","被队友"],
+    lead:"「被落下了」是康复期最常见的焦虑。担心是真实的，但康复不是和别人赛跑——把「追上别人」换成「今天完成了什么」。",
+    dos:["承认压力是真的：「担心进度很正常，不代表我不行」","给自己拆小目标：这周只盯一件事，比如把某个动作做稳","拿上周的自己作对比，别拿队友的进度当尺子"],
+    avoid:["反复刷队友的训练和比赛视频","拿成绩、排名逼自己"],
+    say:"「我的节奏和别人不一样，我先把自己的每一步走稳。」",
+    follow:"你最在意的是训练进度、文化课，还是队里的位置？",
+    more:["用记录让自己看见进步曲线，哪怕很小","平台期不是退步，是身体在悄悄攒力量","把担心写下来，分「我能控制的」和「我控制不了的」两列"] },
+  { id:"open", kws:["怎么开口","怎么跟","怎么说","怎么和","不敢说","说不出口","沟通","告诉爸妈","告诉教练","告诉他们"],
+    lead:"开口的前提是安全：这不是认错，也不是汇报，而是「我想让你懂我」。选对时机，比说对话更重要。",
+    dos:["挑个放松的时刻：散步、坐车、睡前，而不是正襟危坐「谈谈」","从感受说起：「我最近……」，而不是先讲大道理","一次只说一件事，说完提一个具体的小请求，比如陪你复查、让你缓两天"],
+    avoid:["一上来就硬着头皮说「我没事」","把话憋到爆发那天才说"],
+    say:"「有件事我想跟你说，说完你别急着讲道理，先听我讲完，行吗？」",
+    follow:"你想跟谁说？想聊的是害怕、情绪，还是复出的安排？",
+    more:["如果当面说不出口，先写在备忘录或微信里发过去","大人没听懂也别放弃，换个时间再说一次","也可以先找个同伴说：朋友、学长学姐、心理老师"] },
+  { id:"sleep", kws:["失眠","睡不着","睡眠","睡不好","多梦","半夜醒","做噩梦"],
+    lead:"睡眠是康复的「隐形训练」。睡不好，疼痛更敏感、情绪更紧绷、恢复更慢——这不是小事，值得认真调一调。",
+    dos:["固定作息：每天差不多的时间上床起床","睡前离手机远一点，把担心写在纸上：「明天再处理」","白天出去走走、晒晒太阳，晚上更好睡"],
+    avoid:["白天补觉补太久","躺在床上反复想康复进度和比赛"],
+    say:"「我最近总睡不好，想请你陪我一起想想办法。」",
+    follow:"是难入睡、容易醒，还是总做噩梦？持续多久了？",
+    more:["超过两周且白天没精神，告诉爸妈、心理老师或医生","疼得睡不着，先找康复师处理疼痛，别硬扛","记一周睡眠：几点睡、几点醒、醒了几次，找规律"] },
   { id:"pain", kws:["疼","痛"],
-    lead:"疼痛是信号，不是敌人。康复中要学着区分「训练后的正常酸痛」和「需要警惕的疼痛」，这个判断要和康复师一起做。",
-    dos:["记录疼痛的时间、动作、程度，复诊时给康复师看","尖锐痛、肿胀加重、关节打软或卡住，及时复诊","和康复师确认当前阶段「什么感受是正常的」"],
-    avoid:["硬扛着不说","因为怕疼完全不动"],
-    say:{ parent:"疼就说出来，我们一起问康复师，不用自己忍着猜。", teacher:"训练里不舒服就停下来报告，这不是偷懒。", coach:"把疼痛的位置和感觉说清楚，我来和康复师对一下计划。" },
-    follow:"是哪种疼？训练后酸胀，还是某个动作突然刺痛？",
-    more:["给疼痛打分（0–10）并记录触发场景，帮助医生判断","完全不动会让肌肉萎缩、关节僵硬，规范康复才是正解","心理上的怕疼也会放大痛感，恐惧管理和疼痛管理要一起做"] }
+    lead:"疼是身体在发信号，不是敌人。学会区分「康复后的正常酸胀」和「要警惕的疼」，这件事和康复师一起做。",
+    dos:["给疼痛打分（0–10）并记下：什么时间、什么动作、疼在哪","尖锐的疼、肿得更厉害、关节发软或卡住——马上告诉大人、去复诊","和康复师确认：现阶段哪些感觉是正常的"],
+    avoid:["咬牙硬扛，什么都不说","因为怕疼，干脆一动不动"],
+    say:"「刚才那个动作这里有点疼，我想跟康复师说一下。」",
+    follow:"是哪种疼？练完酸胀，还是某个动作突然刺痛？",
+    more:["把疼痛记录给医生或康复师看，比自己猜强","完全不动会让肌肉变弱、关节发僵，按方案动才是对的","怕疼本身也会放大痛感，慢慢来，不丢人"] }
 ];
 var HELP_SIGNS = ["情绪低落或烦躁持续两周以上","睡眠、食欲明显变差","强烈恐惧，完全回避康复训练","觉得自己「没用了」，或出现伤害自己的念头"];
 var HELP_PATHS = [
@@ -394,7 +359,7 @@ var MODULES = [
   { key:"journal", icon:"pen", title:"情绪与康复记录", desc:"记录情绪、担忧与信心" },
   { key:"stories", icon:"chat", title:"真实故事", desc:"真实案例 · 视频短片" },
   { key:"science", icon:"book", title:"心理科普", desc:"恐惧 · 身体信任 · 重返准备" },
-  { key:"talk", icon:"users", title:"家长/老师/教练支持", desc:"对话式沟通教练" },
+  { key:"talk", icon:"users", title:"说说心里话", desc:"AI 对话 · 心理支持" },
   { key:"help", icon:"life", title:"专业求助资源", desc:"学校 · 医院 · 专业机构" }
 ];
 var TABS = [
@@ -413,8 +378,8 @@ var SEED = [
 ];
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); }
 function loadEntries() { try { var v = JSON.parse(localStorage.getItem("xl-entries-v1")); return Array.isArray(v) && v.length ? v : SEED; } catch (e) { return SEED; } }
-var S = { tab:"home", detail:null, disc:"stories", sup:"talk", role:"parent", openSit:null, quiz:-1, answers:[], mood:2, worry:5, confidence:5, note:"", entries:loadEntries(), saved:false,
-  chat:{ msgs:[{ who:"bot", lead:CHAT_GREET.parent, follow:CHAT_HINT.parent }], lastTopic:null, depth:0 }, chatBusy:false, chatDraft:"", chatFocus:false,
+var S = { tab:"home", detail:null, disc:"stories", quiz:-1, answers:[], mood:2, worry:5, confidence:5, note:"", entries:loadEntries(), saved:false,
+  chat:{ msgs:[{ who:"bot", lead:CHAT_GREET, follow:CHAT_HINT }], lastTopic:null, depth:0 }, chatBusy:false, chatDraft:"", chatFocus:false, helpFocus:false,
   chatProvider:(function () { try { var p = localStorage.getItem("xinli.chat.provider.v1"); return p === "deepseek" ? "deepseek" : "doubao"; } catch (e) { return "doubao"; } })(),
   chatCloud:{ loaded:false, busy:false, doubao:{ configured:false, model:"" }, deepseek:{ configured:false, model:"" } },
   auth:{ ready:false, token:"", kind:"", username:"", label:"", expires_at:"" },
@@ -471,7 +436,7 @@ function viewHome() {
     + '<div class="trail-rows">'
     + '<svg class="trail-canvas" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M 8.5 8.33 Q 50 16.67 91.5 25 T 8.5 41.67 T 91.5 58.33 T 8.5 75 T 91.5 91.67" fill="none" stroke="rgba(233,196,106,.55)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.2 2.9" pathLength="100" vector-effect="non-scaling-stroke"/></svg>'
     + '<svg class="trail-deco" viewBox="0 0 160 160" aria-hidden="true"><g fill="none" stroke="rgba(245,241,230,.09)" stroke-width="1"><circle cx="120" cy="30" r="20"/><circle cx="120" cy="30" r="34"/><circle cx="120" cy="30" r="48"/></g></svg>';
-  var KICKS = ["STEP 01 · 觉察","STEP 02 · 记录","STEP 03 · 共鸣","STEP 04 · 理解","STEP 05 · 沟通","STEP 06 · 求助"];
+  var KICKS = ["STEP 01 · 觉察","STEP 02 · 记录","STEP 03 · 共鸣","STEP 04 · 理解","STEP 05 · 倾诉","STEP 06 · 求助"];
   MODULES.forEach(function (m, i) {
     var node = '<span class="trail-node">'+I(P[m.icon],18)+'<b>0'+(i+1)+'</b></span>';
     var label = '<span class="trail-label"><span class="trail-step">'+KICKS[i]+'</span><span class="trail-name">'+m.title+'</span><span class="trail-desc">'+m.desc+'</span></span>';
@@ -480,7 +445,7 @@ function viewHome() {
   h += "</div></div>";
   h += accountCard();
   h += '<div class="quote-hero"><span class="qmark">&rdquo;</span><span class="qk">Daily Note · 每日一句</span><div class="qt">康复不是回到过去，而是带着经验重新出发。</div></div>';
-  h += '<div class="foot"><span class="mut">故事来自公开报道 · 对话为内置演示 · 非医疗诊断</span><span class="mut">心里韧带 · <button class="linkbtn" data-act="tab" data-arg="feedback">用户反馈</button></span></div>';
+  h += '<div class="foot"><span class="mut">故事来自公开报道 · 对话内容仅供参考 · 非医疗诊断</span><span class="mut">心里韧带 · <button class="linkbtn" data-act="tab" data-arg="feedback">用户反馈</button></span></div>';
   return h + "</div>";
 }
 function viewCheck() {
@@ -588,59 +553,52 @@ function botBubble(m) {
     return h + "</div>";
   }
   if (m.lead) h += "<div>"+esc(m.lead)+"</div>";
-  if (m.dos) h += '<div class="col" style="gap:4px"><span class="mut" style="color:var(--green);font-weight:700">可以这样回应</span>'+lis(m.dos,"var(--green)")+"</div>";
+  if (m.dos) h += '<div class="col" style="gap:4px"><span class="mut" style="color:var(--green);font-weight:700">'+(m.dosTitle || "可以试试")+'</span>'+lis(m.dos,"var(--green)")+"</div>";
   if (m.avoid) h += '<div class="col" style="gap:4px"><span class="mut" style="color:var(--danger);font-weight:700">尽量避免</span>'+lis(m.avoid,"var(--danger)")+"</div>";
-  if (m.say) h += '<div class="quote">「'+esc(m.say)+"」</div>";
+  if (m.say) h += '<div class="quote">'+esc(m.say)+"</div>";
   if (m.follow) h += '<div class="sub">'+esc(m.follow)+"</div>";
-  if (m.sit) h += '<button class="chip" style="align-self:flex-start" data-act="sitdetail" data-arg="'+m.sit+'">查看该情境的沟通要点</button>';
-  if (m.crisis) h += '<button class="btn danger" style="align-self:flex-start;padding:8px 14px" data-act="sup" data-arg="help">查看专业求助资源</button>';
+  if (m.crisis) h += '<button class="btn danger" style="align-self:flex-start;padding:8px 14px" data-act="helpjump">查看专业求助资源</button>';
   return h + "</div>";
 }
 function viewSupport() {
-  var h = '<div class="col fade"><div class="row">';
-  h += '<button class="chip '+(S.sup==="talk"?"on":"")+'" data-act="sup" data-arg="talk">沟通支持</button>';
-  h += '<button class="chip '+(S.sup==="help"?"on":"")+'" data-act="sup" data-arg="help">求助资源</button></div>';
-  if (S.sup === "talk") {
-    h += '<div class="row">';
-    ROLES.forEach(function (r) { h += '<button class="chip '+(S.role===r.key?"on":"")+'" data-act="role" data-arg="'+r.key+'">'+r.label+"</button>"; });
-    h += "</div>";
-    if (API) {
-      h += '<div class="row" style="gap:6px">';
-      CHAT_PROVIDERS.forEach(function (p) {
-        var info = chatProviderInfo(p.key);
-        h += '<button class="chip '+(S.chatProvider===p.key?"on":"")+'" data-act="aiprov" data-arg="'+p.key+'"'+(S.chatBusy?" disabled":"")+'>'+p.label+(info.configured?" · 联网":"（未配置）")+"</button>";
-      });
-      h += "</div>";
-    }
-    h += '<div class="col" style="gap:10px">';
-    S.chat.msgs.forEach(function (m) { h += m.who === "user" ? '<div class="bubble user">'+esc(m.text)+"</div>" : botBubble(m); });
-    if (S.chatBusy === "cloud") h += '<div class="typing">'+esc(chatProviderName(S.chatProvider))+' 正在思考'+(chatProviderInfo(S.chatProvider).configured?"（联网搜索可能要十几秒）":"")+'…</div>';
-    else if (S.chatBusy) h += '<div class="typing">正在输入…</div>';
-    h += "</div>";
-    h += '<div class="chatq">';
-    CHAT_CHIPS[S.role].forEach(function (c) { h += '<button class="chip" data-act="chip" data-arg="'+esc(c)+'">'+esc(c)+"</button>"; });
-    h += "</div>";
-    h += '<div class="composer"><input id="chatin" data-field="chatdraft" value="'+esc(S.chatDraft)+'" placeholder="说说具体情况，或点上面的快捷提问…" maxlength="300" enterkeyhint="send"><button class="btn" data-act="send"'+(S.chatBusy?" disabled":"")+">发送</button></div>";
-    if (!API) {
-      h += '<div class="mut">内置应答演示 · 非云端 AI · 对话仅保存在本页 · 不能替代专业心理帮助</div>';
-    } else if (chatProviderReady(S.chatProvider)) {
-      h += '<div class="mut">'+esc(chatProviderName(S.chatProvider))+' 已接入，联网搜索已开启（'+esc(chatProviderInfo(S.chatProvider).model)+'）· 对话会发送给所选 AI 模型用于生成回复，本网站不保存 · 不能替代专业心理帮助</div>';
-    } else if (!S.auth.token && (S.chatCloud.doubao.configured || S.chatCloud.deepseek.configured)) {
-      h += '<div class="mut">当前是离线进入，未连接云端，先用内置演示回答 · 想联网对话请回登录页选「游客进入」或登录 · 不能替代专业心理帮助</div>';
-    } else if (S.chatCloud.doubao.configured || S.chatCloud.deepseek.configured) {
-      h += '<div class="mut">「'+esc(chatProviderName(S.chatProvider))+'」还没配置 Key，会先用内置演示回答；可以换一个已配置的模型 · 不能替代专业心理帮助</div>';
-    } else {
-      h += '<div class="mut">云端模型未启用（还没填 API Key 或连不上）· 当前为内置应答演示 · 对话仅保存在本页 · 不能替代专业心理帮助</div>';
-    }
-    if (API && !S.chatCloud.loaded && !S.chatCloud.busy) chatStatusLoad();
-  } else {
-    h += '<div class="card col" style="background:var(--warn-bg);gap:6px"><div class="sub" style="font-weight:700;color:var(--warn)">出现这些情况，请尽快求助</div>'+lis(HELP_SIGNS,"var(--warn)")+"</div>";
-    HELP_PATHS.forEach(function (p) {
-      h += '<div class="card row" style="gap:10px;align-items:flex-start"><span style="color:var(--brand)">'+I(P[p.icon])+'</span><div class="col" style="gap:3px"><span class="mut">'+p.step+'</span><span class="sub" style="font-weight:700;color:var(--ink)">'+p.title+'</span><span class="mut" style="color:var(--sub)">'+p.desc+"</span></div></div>";
+  var h = '<div class="col fade">';
+  if (API) {
+    h += '<div class="row" style="gap:6px">';
+    CHAT_PROVIDERS.forEach(function (p) {
+      var info = chatProviderInfo(p.key);
+      h += '<button class="chip '+(S.chatProvider===p.key?"on":"")+'" data-act="aiprov" data-arg="'+p.key+'"'+(S.chatBusy?" disabled":"")+'>'+p.label+(info.configured?" · 联网":"（未配置）")+"</button>";
     });
-    h += '<div class="card" style="background:var(--danger-bg)"><div class="sub" style="color:var(--danger);line-height:1.7">若出现紧急危险（如伤害自己的冲动），请立即告诉身边的大人，拨打 120 / 110，或前往最近的医院急诊。</div></div>';
-    h += '<div class="mut">求助不是软弱，而是康复的一部分。</div>';
+    h += "</div>";
   }
+  h += '<div class="col" style="gap:10px">';
+  S.chat.msgs.forEach(function (m) { h += m.who === "user" ? '<div class="bubble user">'+esc(m.text)+"</div>" : botBubble(m); });
+  if (S.chatBusy === "cloud") h += '<div class="typing">'+esc(chatProviderName(S.chatProvider))+' 正在思考'+(chatProviderInfo(S.chatProvider).configured?"（联网搜索可能要十几秒）":"")+'…</div>';
+  else if (S.chatBusy) h += '<div class="typing">正在输入…</div>';
+  h += "</div>";
+  h += '<div class="chatq">';
+  CHAT_CHIPS.forEach(function (c) { h += '<button class="chip" data-act="chip" data-arg="'+esc(c)+'">'+esc(c)+"</button>"; });
+  h += "</div>";
+  h += '<div id="chatfoot" class="composer"><input id="chatin" data-field="chatdraft" value="'+esc(S.chatDraft)+'" placeholder="说说你的感受，或点上面的示例问题…" maxlength="300" enterkeyhint="send"><button class="btn" data-act="send"'+(S.chatBusy?" disabled":"")+">发送</button></div>";
+  if (!API) {
+    h += '<div class="mut">内置应答演示 · 非云端 AI · 对话仅保存在本页 · 不能替代专业心理帮助</div>';
+  } else if (chatProviderReady(S.chatProvider)) {
+    h += '<div class="mut">'+esc(chatProviderName(S.chatProvider))+' 已接入，联网搜索已开启（'+esc(chatProviderInfo(S.chatProvider).model)+'）· 对话会发送给所选 AI 模型用于生成回复，本网站不保存 · 不能替代专业心理帮助</div>';
+  } else if (!S.auth.token && (S.chatCloud.doubao.configured || S.chatCloud.deepseek.configured)) {
+    h += '<div class="mut">当前是离线进入，未连接云端，先用内置演示回答 · 想联网对话请回登录页选「游客进入」或登录 · 不能替代专业心理帮助</div>';
+  } else if (S.chatCloud.doubao.configured || S.chatCloud.deepseek.configured) {
+    h += '<div class="mut">「'+esc(chatProviderName(S.chatProvider))+'」还没配置 Key，会先用内置演示回答；可以换一个已配置的模型 · 不能替代专业心理帮助</div>';
+  } else {
+    h += '<div class="mut">云端模型未启用（还没填 API Key 或连不上）· 当前为内置应答演示 · 对话仅保存在本页 · 不能替代专业心理帮助</div>';
+  }
+  h += '<div id="helpbox" class="col" style="gap:10px">';
+  h += '<div class="card col" style="background:var(--warn-bg);gap:6px"><div class="sub" style="font-weight:700;color:var(--warn)">出现这些情况，请尽快求助</div>'+lis(HELP_SIGNS,"var(--warn)")+"</div>";
+  HELP_PATHS.forEach(function (p) {
+    h += '<div class="card row" style="gap:10px;align-items:flex-start"><span style="color:var(--brand)">'+I(P[p.icon])+'</span><div class="col" style="gap:3px"><span class="mut">'+p.step+'</span><span class="sub" style="font-weight:700;color:var(--ink)">'+p.title+'</span><span class="mut" style="color:var(--sub)">'+p.desc+"</span></div></div>";
+  });
+  h += '<div class="card" style="background:var(--danger-bg)"><div class="sub" style="color:var(--danger);line-height:1.7">若出现紧急危险（如伤害自己的冲动），请立即告诉身边的大人，拨打 120 / 110，或前往最近的医院急诊。</div></div>';
+  h += '<div class="mut">求助不是软弱，而是康复的一部分。</div>';
+  h += "</div>";
+  if (API && !S.chatCloud.loaded && !S.chatCloud.busy) chatStatusLoad();
   return h + "</div>";
 }
 function viewDetail() {
@@ -663,12 +621,6 @@ function viewDetail() {
     h += '<div class="sub">'+v.intro+"</div>";
     h += '<a class="src" href="https://www.bilibili.com/video/'+v.bvid+'" target="_blank" rel="noopener">播放不了？点这里在 B 站打开 →</a>';
     h += '<div class="mut">视频版权归原作者所有；若限制站外播放，请使用上方链接。科普内容仅供参考，具体康复请遵医嘱。</div>';
-  } else if (S.detail.kind === "sit") {
-    var sit = SITUATIONS.filter(function (x) { return x.id === S.detail.id; })[0];
-    h += '<div class="row"><span class="chip on" style="cursor:default">沟通要点</span></div>';
-    h += '<div class="h">'+sit.title+"</div>";
-    h += '<div class="card col"><div class="col" style="gap:4px"><span class="mut" style="color:var(--green);font-weight:700">可以这样回应</span>'+lis(sit.dos,"var(--green)")+'</div><div class="col" style="gap:4px"><span class="mut" style="color:var(--danger);font-weight:700">尽量避免</span>'+lis(sit.avoid,"var(--danger)")+'</div><div class="quote">「'+esc(sit.say)+"」</div></div>";
-    h += '<button class="btn quiet" data-act="back">回到对话</button>';
   } else {
     var a = ARTICLES.filter(function (x) { return x.id === S.detail.id; })[0];
     h += '<div class="row"><span class="chip on" style="cursor:default">心理科普</span></div>';
@@ -682,7 +634,6 @@ function detailTitle() {
   var d = S.detail;
   if (d.kind === "story") return STORIES.filter(function (x) { return x.id === d.id; })[0].title;
   if (d.kind === "video") return VIDEOS.filter(function (x) { return x.id === d.id; })[0].title;
-  if (d.kind === "sit") return SITUATIONS.filter(function (x) { return x.id === d.id; })[0].title;
   return ARTICLES.filter(function (x) { return x.id === d.id; })[0].title;
 }
 function render() {
@@ -703,8 +654,15 @@ function render() {
   navEl.innerHTML = nav;
   var body = S.detail ? viewDetail() : S.tab === "home" ? viewHome() : S.tab === "check" ? viewCheck() : S.tab === "journal" ? viewJournal() : S.tab === "discover" ? viewDiscover() : S.tab === "account" ? viewAccount() : S.tab === "feedback" ? viewFeedback() : S.tab === "admin" ? viewAdmin() : viewSupport();
   main.innerHTML = body;
-  if (S.tab === "support" && S.sup === "talk" && !S.detail) {
-    main.scrollTop = main.scrollHeight;
+  if (S.tab === "support" && !S.detail) {
+    if (S.helpFocus) {
+      var hb = document.getElementById("helpbox");
+      if (hb && hb.scrollIntoView) hb.scrollIntoView({ block:"start" });
+      S.helpFocus = false;
+    } else {
+      var cf = document.getElementById("chatfoot");
+      if (cf && cf.scrollIntoView) cf.scrollIntoView({ block:"end" });
+    }
     if (S.chatFocus) { var inp = document.getElementById("chatin"); if (inp) inp.focus(); S.chatFocus = false; }
   } else main.scrollTop = 0;
   var tb = "";
@@ -717,8 +675,8 @@ function openModule(key) {
   else if (key === "journal") S.tab = "journal";
   else if (key === "stories") { S.tab = "discover"; S.disc = "stories"; }
   else if (key === "science") { S.tab = "discover"; S.disc = "science"; }
-  else if (key === "talk") { S.tab = "support"; S.sup = "talk"; }
-  else if (key === "help") { S.tab = "support"; S.sup = "help"; }
+  else if (key === "talk") { S.tab = "support"; }
+  else if (key === "help") { S.tab = "support"; S.helpFocus = true; }
   render();
 }
 function matchTopic(text) {
@@ -734,29 +692,28 @@ function chatReply(text) {
   var lower = text.toLowerCase();
   if (/不想活|想死|自杀|自伤|伤害自己|割腕|活着没意思|结束生命/.test(lower)) {
     S.chat.lastTopic = null; S.chat.depth = 0;
-    return { who:"bot", crisis:true,
-      lead:"谢谢你告诉我这些。这句话很重要，我会认真对待。如果你或孩子现在有伤害自己的念头，请现在就行动，不要等待：",
-      dos:["立即陪在他身边，不要让他独处，收好危险物品","马上联系家长、学校心理老师或医生，不要替他保密","拨打 12356 心理援助热线；有紧急危险时拨打 120 / 110"],
-      follow:"这不是软弱，也不是「想不开」，而是需要专业帮助的时刻。你愿意现在就去联系身边的人吗？" };
+    return { who:"bot", crisis:true, dosTitle:"现在就做",
+      lead:"谢谢你愿意说出来，这句话很重要，我会认真对待。如果你现在有伤害自己的念头，请现在就行动，不要一个人扛：",
+      dos:["立刻告诉身边信任的大人：爸妈、教练、班主任或学校心理老师","拨打 12356 心理援助热线；有紧急危险时拨打 120 / 110","先离开可能伤到自己的东西，去到有人的地方"],
+      follow:"这不是软弱，也不是「想不开」，而是需要被专业帮助的时刻。你愿意现在就联系身边的大人吗？" };
   }
   if (/谢谢|感谢|有用|帮到我/.test(lower)) {
-    return { who:"bot", lead:"不客气。陪伴本身就是最有力量的支持。之后遇到新的情况，随时回来聊。也记得照顾好你自己的情绪。" };
+    return { who:"bot", lead:"不客气。能说出来本身就很勇敢。之后心里堵得慌，随时回来聊。也记得照顾好自己。" };
   }
   if (/^(你好|在吗|hi|hello|您好)[!！。？?]*$/.test(lower)) {
-    return { who:"bot", lead:CHAT_GREET[S.role], follow:CHAT_HINT[S.role] };
+    return { who:"bot", lead:CHAT_GREET, follow:CHAT_HINT };
   }
   var t = matchTopic(lower);
   if (t && t.id === S.chat.lastTopic && S.chat.depth >= 1) t = null;
   if (!t && S.chat.lastTopic && (text.length <= 15 || /嗯|然后|还有|继续|具体|怎么办|呢|吗/.test(lower))) {
     var prev = CHAT_TOPICS.filter(function (x) { return x.id === S.chat.lastTopic; })[0];
-    if (prev) { S.chat.depth = 2; return { who:"bot", lead:"我们再往深走一步：", dos:prev.more, follow:"试了之后情况怎么样？随时回来告诉我，我们再调整。" }; }
+    if (prev) { S.chat.depth = 2; return { who:"bot", lead:"我们再往深走一步：", dos:prev.more, dosTitle:"接下来可以", follow:"试了之后感觉怎么样？随时回来告诉我，我们再调整。" }; }
   }
   if (t) {
     S.chat.lastTopic = t.id; S.chat.depth = 1;
-    var sitId = t.sit && t.sit[S.role] ? t.sit[S.role] : null;
-    return { who:"bot", lead:t.lead, dos:t.dos, avoid:t.avoid, say:t.say[S.role], follow:t.follow, sit:sitId };
+    return { who:"bot", lead:t.lead, dos:t.dos, avoid:t.avoid, say:t.say, follow:t.follow };
   }
-  return { who:"bot", lead:"我听到了，这确实不容易。能多说一点吗：这种情况持续多久了？你最希望改变的是什么？", follow:"也可以点下面的快捷提问，或直接描述一个具体场景，比如「孩子练完回来就发脾气」。" };
+  return { who:"bot", lead:"我在听，这确实不容易。能多说一点吗：这种感觉持续多久了？你最希望改变的是什么？", follow:"也可以点上面的示例问题，或直接说说发生了什么，比如「训练时我总怕做那个动作」。" };
 }
 // 取最近一段「云端」对话做多轮上下文：遇到内置演示回复就截断，最多 16 条、总字数 ≤ 7000。
 function chatHistory() {
@@ -800,12 +757,10 @@ function chatSend(text) {
   S.chat.msgs.push({ who:"user", text:text });
   if (S.chat.msgs.length > 60) S.chat.msgs = S.chat.msgs.slice(-60);
   S.chatDraft = ""; S.chatFocus = true;
-  var roleAtSend = S.role;
   if (!chatProviderReady(S.chatProvider)) {
     S.chatBusy = "local";
     render();
     setTimeout(function () {
-      if (S.role !== roleAtSend) { S.chatBusy = false; render(); return; }
       S.chat.msgs.push(chatReply(text));
       S.chatBusy = false;
       render();
@@ -815,9 +770,8 @@ function chatSend(text) {
   var provider = S.chatProvider;
   S.chatBusy = "cloud";
   render();
-  apiCall("/api/chat", "POST", { provider:provider, role:roleAtSend, messages:chatHistory() }, S.auth.token, 60000).then(function (res) {
+  apiCall("/api/chat", "POST", { provider:provider, messages:chatHistory() }, S.auth.token, 60000).then(function (res) {
     S.chatBusy = false;
-    if (S.role !== roleAtSend) { render(); return; }
     if (res && res.status === 200 && res.data && res.data.ok && typeof res.data.reply === "string" && res.data.reply.trim()) {
       S.chat.msgs.push({
         who:"bot", cloud:true, provider:res.data.provider || provider, model:res.data.model || "",
@@ -848,7 +802,7 @@ var FB_PARTS = [
   { k:"journal", label:"情绪与康复记录" },
   { k:"stories", label:"真实故事 · 视频" },
   { k:"science", label:"心理科普" },
-  { k:"talk", label:"沟通支持" },
+  { k:"talk", label:"对话倾诉" },
   { k:"help", label:"求助资源" },
   { k:"all", label:"都差不多" }
 ];
@@ -1229,14 +1183,10 @@ document.addEventListener("click", function (e) {
   else if (act === "prevq") { S.quiz = S.quiz - 1; render(); }
   else if (act === "retake") { S.answers = []; S.quiz = -1; render(); }
   else if (act === "disc") { S.disc = arg; render(); }
-  else if (act === "sup") { S.sup = arg; S.detail = null; render(); }
-  else if (act === "role") {
-    S.role = arg; S.openSit = null;
-    S.chat = { msgs:[{ who:"bot", lead:CHAT_GREET[arg], follow:CHAT_HINT[arg] }], lastTopic:null, depth:0 };
-    render();
+  else if (act === "helpjump") {
+    var hb = document.getElementById("helpbox");
+    if (hb && hb.scrollIntoView) hb.scrollIntoView({ behavior:"smooth", block:"start" });
   }
-  else if (act === "sit") { S.openSit = S.openSit === arg ? null : arg; render(); }
-  else if (act === "sitdetail") { S.detail = { kind:"sit", id:arg }; render(); }
   else if (act === "story") { S.detail = { kind:"story", id:arg }; render(); }
   else if (act === "video") { S.detail = { kind:"video", id:arg }; render(); }
   else if (act === "article") { S.detail = { kind:"article", id:arg }; render(); }

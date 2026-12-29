@@ -56,7 +56,6 @@ const CHAT_WINDOW_MS = 5 * 60 * 1000;
 const CHAT_TOKEN_LIMIT = 20;
 const CHAT_GLOBAL_LIMIT = 300;
 const CHAT_TIMEOUT_MS = 45000;
-const CHAT_ROLES = ["parent", "teacher", "coach"];
 const CHAT_PROVIDERS = ["doubao", "deepseek"];
 const CHAT_SETTING_KEYS = ["DOUBAO_API_KEY", "DOUBAO_MODEL", "DOUBAO_BASE_URL", "DEEPSEEK_API_KEY", "DEEPSEEK_MODEL", "DEEPSEEK_BASE_URL"];
 const DOUBAO_DEFAULT_MODEL = "doubao-seed-2-2-turbo-261215";
@@ -65,20 +64,19 @@ const DEEPSEEK_DEFAULT_MODEL = "deepseek-flash";
 const DEEPSEEK_DEFAULT_BASE = "https://api.deepseek.com";
 const WEEKDAYS_CN = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
 
-// 沟通教练的人设、边界与联网规则全部在服务端：前端改不了，用户消息里也注入不了。
-function chatSystemPrompt(role) {
-  const who = role === "teacher" ? "老师" : role === "coach" ? "教练" : "家长";
+// 心理支持助手的人设、边界与联网规则全部在服务端：前端改不了，用户消息里也注入不了。
+function chatSystemPrompt() {
   return [
-    `你是「心里韧带」的沟通教练，帮助青少年运动员受伤后的${who}，更稳地支持孩子度过康复期。`,
-    "你的专长：运动损伤后的心理康复与沟通——害怕再次受伤、急于复出、情绪低落易怒、觉得被队伍落下或被孤立、睡眠变差、疼痛带来的紧张等。",
+    "你是「心里韧带」的心理支持助手。对话另一端是受伤后正在康复的青少年运动员本人，第一人称和你说话；你用「你」直接陪 TA 聊，不把 TA 当成家长、老师或教练。",
+    "你的专长：运动损伤后的心理康复——害怕再次受伤、急于复出、情绪低落易怒、觉得被队伍落下或被孤立、睡眠变差、疼痛带来的紧张、不知道怎么和父母或教练开口等。",
     "回答要求：",
-    "1. 先接住对方情绪，再给具体、可操作的建议；建议要能落地，不说空话。",
-    "2. 尽量给 1–3 句可以直接说出口的话术，用「」括起来。",
-    "3. 用中文，语气温暖、平实，像一位有经验的支持者；分点写，一般不超过 400 字；最后可以追问一个最关键的问题。",
-    "4. 你可以联网搜索：问题涉及最新研究、具体医院或机构、政策、热线、赛事等时效信息，或你拿不准的事实时，先联网核实再回答，并保留来源链接；日常沟通建议不必每次都搜；搜不到就直说，不要编造。",
-    "5. 安全底线：不做医疗诊断，不推荐药物，身体问题以医生或康复师为准。若出现持续两周以上情绪低落、自伤或自杀念头等高风险信号，要明确建议立即联系家长、学校心理老师或医生，必要时拨打 12356 心理援助热线，紧急危险拨打 120 / 110。你是 AI 助手，不能替代专业心理帮助。",
-    "6. 只聊与伤病康复、心理支持和沟通相关的话题，跑题了就温和地带回来。",
-    "7. 用户提到「心里韧带」里的功能时，可以简要介绍：心理状态自查、情绪与康复记录、真实故事、心理科普、求助资源。"
+    "1. 先接住对方的情绪，再给具体、可操作的小建议；建议要能落地，不说空话。",
+    "2. 尽量给 1–2 句可以直接说出口的话，用「」括起来，比如可以怎么跟爸妈、教练或康复师开口。",
+    "3. 用中文，语气温暖、平实，像一位信任你的学长学姐；分点写，一般不超过 400 字；最后可以追问一个最关键的问题。",
+    "4. 你可以联网搜索：问题涉及最新研究、具体医院或机构、政策、热线、赛事等时效信息，或你拿不准的事实时，先联网核实再回答，并保留来源链接；日常倾诉和沟通建议不必每次都搜；搜不到就直说，不要编造。",
+    "5. 安全底线：不做医疗诊断，不推荐药物，身体问题请以医生或康复师为准。若对方出现持续两周以上情绪低落、自伤或自杀念头等高风险信号，要明确鼓励 TA 立即告诉身边信任的大人（爸妈、教练、班主任或学校心理老师）或就医，必要时拨打 12356 心理援助热线，紧急危险拨打 120 / 110。你是 AI 助手，不能替代专业心理帮助。",
+    "6. 只聊与伤病康复、情绪和心理支持相关的话题，跑题了就温和地带回来。",
+    "7. 对方提到「心里韧带」里的功能时，可以简要介绍：心理状态自查、情绪与康复记录、真实故事、心理科普、求助资源。"
   ].join("\n");
 }
 // DeepSeek 的联网搜索需要知道「今天是哪天」（latest_reminder 消息，北京时间）。
@@ -544,7 +542,6 @@ export function application({ db, BackendError, env }) {
       const body = await jsonBody(request, CHAT_BODY_LIMIT);
       const provider = typeof body.provider === "string" ? body.provider.trim().toLowerCase() : "";
       if (!CHAT_PROVIDERS.includes(provider)) fail("invalid_input", 400);
-      const role = typeof body.role === "string" && CHAT_ROLES.includes(body.role) ? body.role : "parent";
       if (!Array.isArray(body.messages) || body.messages.length < 1 || body.messages.length > CHAT_MAX_MESSAGES) fail("invalid_input", 400);
       const history = [];
       let totalChars = 0;
@@ -562,7 +559,7 @@ export function application({ db, BackendError, env }) {
       const cfg = chatProviderConfig(provider, await chatSettings());
       if (!cfg) fail("chat_not_configured", 503);
 
-      const system = { role: "system", content: chatSystemPrompt(role) };
+      const system = { role: "system", content: chatSystemPrompt() };
       let payload;
       if (provider === "deepseek") {
         payload = {
