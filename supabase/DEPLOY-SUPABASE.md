@@ -1,4 +1,4 @@
-# 心里韧带 · Supabase 后端部署（仓库内说明）
+# 心理韧带 · Supabase 后端部署（仓库内说明）
 
 线上页面在 GitHub Pages（无平台角标）：<https://mtjvmysnk9-tech.github.io/xinli-ligand-app/>（管理后台 `admin.html` 同目录）。
 接口 + 数据库在 Supabase 项目 `fqbkcxyojogknhbashng` 的独立 schema `xinli`、独立函数 `xinli` 里，和同项目的 `app`（行为天平）、`rumi`（反刍打断）互不影响。
@@ -11,7 +11,7 @@
 | 2 | 写管理员账号密码（`xinli.settings` 的 `ADMIN_USER` / `ADMIN_PASS` 两行） | 模板见下；生成好的那份只在桌面 `心理韧带后端部署/第2步-管理员账号密码.sql`，不进仓库、不进聊天 |
 | 3 | 新建 Edge Function `xinli`，代码文件名 `index.ts`，**Verify JWT 关掉** | `supabase/xinli-function.ts`（由 `dev/build-supabase.mjs` 生成，勿手改） |
 | 4 | 验证 `…/functions/v1/xinli/api/health` 与 `…/api/visits` | — |
-| 5 | 开通沟通支持云端对话：`xinli.settings` 写 `DOUBAO_API_KEY` / `DEEPSEEK_API_KEY`（及可选 `DOUBAO_MODEL` / `DEEPSEEK_MODEL`） | 模板见下；Key 只在桌面 `心理韧带后端部署/第5步-聊天模型密钥.sql` 里填，不进仓库、不进聊天 |
+| 5 | 开通「说说心里话」云端对话：`xinli.settings` 写 `DOUBAO_API_KEY` / `DEEPSEEK_API_KEY`（及可选 `DOUBAO_MODEL` / `DEEPSEEK_MODEL`） | 模板见下；Key 只在桌面 `心理韧带后端部署/第5步-聊天模型密钥.sql` 里填，不进仓库、不进聊天 |
 
 ```sql
 -- 第 2 步模板（把两个占位换成自己的值；引号保留）
@@ -29,7 +29,7 @@ insert into xinli.settings (key, value) values
 on conflict (key) do update set value = excluded.value;
 ```
 
-沟通支持直接用模型厂商的官方接口：豆包 = 火山方舟 Chat Completions（`https://ark.cn-beijing.volces.com/api/v3/chat/completions`，`web_search_options: {}` 走豆包搜索 Custom 版）；DeepSeek = `https://api.deepseek.com/chat/completions`（`tools: deepseek_web_search + deepseek_read_url`，`thinking: disabled`，`safety_check: high`，并带 `latest_reminder` 让搜索知道当天日期）。可选 `DOUBAO_BASE_URL` / `DEEPSEEK_BASE_URL` 覆盖接口地址（本地测试用）。Key 与模型名每次请求现读 `xinli.settings`（缺省才看环境变量），改完下一次请求就生效，不用重新部署函数。
+「说说心里话」（支持页对话）直接用模型厂商的官方接口：豆包 = 火山方舟 Chat Completions（`https://ark.cn-beijing.volces.com/api/v3/chat/completions`，`web_search_options: {}` 走豆包搜索 Custom 版）；DeepSeek = `https://api.deepseek.com/chat/completions`（`tools: deepseek_web_search + deepseek_read_url`，`thinking: disabled`，`safety_check: high`，并带 `latest_reminder` 让搜索知道当天日期）。可选 `DOUBAO_BASE_URL` / `DEEPSEEK_BASE_URL` 覆盖接口地址（本地测试用）。Key 与模型名每次请求现读 `xinli.settings`（缺省才看环境变量），改完下一次请求就生效，不用重新部署函数。
 
 改了 `functions/routes.mjs` 或 `supabase/xinli-http.mjs` / `supabase/xinli-pgdb.mjs` 之后：
 `deno run --allow-read --allow-write dev/build-supabase.mjs` 重新生成 `supabase/xinli-function.ts`，再在 Supabase 控制台 `xinli` 函数里全选替换并 Deploy updates。

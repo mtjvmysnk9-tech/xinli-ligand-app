@@ -7,7 +7,7 @@ const MODULES = ['supabase/xinli-http.mjs', 'supabase/xinli-pgdb.mjs', 'function
 const POSTGRES_IMPORT = "import postgres from 'npm:postgres@3.4.5';";
 
 const HEADER = `// @ts-nocheck
-// 心里韧带 · Supabase Edge Function（单文件；函数名 xinli，代码文件名 index.ts）
+// 心理韧带 · Supabase Edge Function（单文件；函数名 xinli，代码文件名 index.ts）
 // 由 deno run --allow-read --allow-write dev/build-supabase.mjs 生成，请勿手改；
 // 改动请回到 functions/routes.mjs 或 supabase/*.mjs 后重新生成。
 `;
