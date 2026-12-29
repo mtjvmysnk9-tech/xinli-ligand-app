@@ -15,6 +15,11 @@ const settings = {
   ADMIN_USER: (Deno.env.get("ADMIN_USER") || "admin").trim(),
   ADMIN_PASS: Deno.env.get("ADMIN_PASS") || "xinli-local-test-2026",
 };
+// 云端对话（可选）：本地联调时把 Key / 模型 / 基址（可以指向本地假上游）放进 settings 表。
+for (const key of ["DOUBAO_API_KEY", "DOUBAO_MODEL", "DOUBAO_BASE_URL", "DEEPSEEK_API_KEY", "DEEPSEEK_MODEL", "DEEPSEEK_BASE_URL"]) {
+  const value = Deno.env.get(key);
+  if (value) settings[key] = value;
+}
 const engine = createEngine({
   settings: Object.entries(settings).map(([key, value]) => ({ key, value })),
 });

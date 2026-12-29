@@ -1,6 +1,6 @@
 # 心里韧带 · Back in Play
 
-给受伤运动员（以及家长、老师、教练）的康复心理支持 H5：状态自查、情绪记录、真实复出故事与视频、心理科普、沟通支持对话、求助资源。记录只存在本机浏览器；后端只做「登录门（游客 / 注册 / 账号）、匿名用户反馈、管理员后台（人数 + 反馈）」。
+给受伤运动员（以及家长、老师、教练）的康复心理支持 H5：状态自查、情绪记录、真实复出故事与视频、心理科普、沟通支持对话、求助资源。沟通支持「沟通支持」可切 **豆包 / DeepSeek** 两个真实云端模型（都带联网搜索，回复下方列参考来源；没配 Key / 未登录 / 连不上时自动退回内置应答演示并说明原因）。记录只存在本机浏览器；后端只做「登录门（游客 / 注册 / 账号）、匿名用户反馈、管理员后台（人数 + 反馈）、云端对话转发」。
 
 - 线上地址（GitHub Pages）：<https://mtjvmysnk9-tech.github.io/xinli-ligand-app/> ；管理后台 <https://mtjvmysnk9-tech.github.io/xinli-ligand-app/admin.html>
 - 线上镜像（Netlify，GitHub Pages 打不开时用）：<https://tiny-rugelach-36c2ab.netlify.app/> ；管理后台 <https://tiny-rugelach-36c2ab.netlify.app/admin.html>
@@ -30,6 +30,7 @@
 1. 建表：SQL Editor 里跑 `supabase/xinli-schema.sql`
 2. 写管理员账号密码：`xinli.settings` 的 `ADMIN_USER` / `ADMIN_PASS` 两行
 3. 新建 Edge Function `xinli`（代码文件名 `index.ts`，**Verify JWT 关掉**），粘贴 `supabase/xinli-function.ts`
+4. 开通云端对话：`xinli.settings` 写 `DOUBAO_API_KEY`（火山方舟，控制台还要开通豆包 Seed 2.2 turbo 模型 + 应用组件库「豆包搜索 Custom 版」）和 `DEEPSEEK_API_KEY`（platform.deepseek.com），可选 `DOUBAO_MODEL` / `DEEPSEEK_MODEL`；改完下一次请求就生效，不用重新部署函数
 
 接口基址 `https://fqbkcxyojogknhbashng.supabase.co/functions/v1/xinli`。`index.html` / `admin.html` 选基址：任何公网 `http(s)` 域名（GitHub Pages、Netlify 镜像等）用这个接口地址；`localhost` / `127.0.0.1` / 局域网 IP（`192.168.*`、`10.*`、`172.16–31.*`）走本地 `/functions/v1/app`；`file://` 直接双击按离线模式，不弹登录门、反馈不能提交。
 
@@ -39,7 +40,7 @@
 deno run --allow-read --allow-net --allow-env dev/serve-local.mjs
 ```
 
-打开 <http://127.0.0.1:8791/>（管理后台 `/admin.html`）；默认管理员 `admin` / `xinli-local-test-2026`，可用环境变量 `ADMIN_USER` / `ADMIN_PASS` 覆盖。数据只在内存里，重启即清空。
+打开 <http://127.0.0.1:8791/>（管理后台 `/admin.html`）；默认管理员 `admin` / `xinli-local-test-2026`，可用环境变量 `ADMIN_USER` / `ADMIN_PASS` 覆盖。数据只在内存里，重启即清空。想看本地云端对话链路，可再传 `DOUBAO_API_KEY` / `DOUBAO_BASE_URL` / `DEEPSEEK_API_KEY` / `DEEPSEEK_BASE_URL`（指向任意 OpenAI 兼容的模拟上游）。
 
 或直接双击 `index.html`（离线模式，记录存 `localStorage`）。
 
@@ -54,7 +55,7 @@ deno run --allow-read --allow-write dev/build-supabase.mjs
 
 ## 数据与隐私
 
-- 情绪记录、自查答案、对话内容只存在浏览器 `localStorage`，不上传。
+- 情绪记录、自查答案、对话内容只存在浏览器 `localStorage`（沟通支持对话只在当前页面内存里，刷新即清空），不上传；云端对话的消息 + 最近几条上下文只转发给所选模型厂商（豆包 / DeepSeek）生成回复，后端不落库、不打日志。
 - 后端只存：访问计数、匿名用户反馈（5 个 1–5 分 + 最有用板块 + 选填建议，不挂账号）、登录门账号（用户名 + PBKDF2 摘要）、会话令牌摘要。
 - 管理后台只显示人数数字和匿名反馈：没有用户名列表，看不出哪条反馈是谁提交的。
-- 管理员账号密码只存在服务端（`xinli.settings`），不在网页源码里；登录状态 12 小时有效。
+- 管理员账号密码、两个模型的 API Key 只存在服务端（`xinli.settings`），不在网页源码里、接口永不回传；管理员登录状态 12 小时有效。`/api/chat` 只认已登录令牌（游客 / 账号 / 管理员），每令牌 5 分钟 20 次、整站 300 次。

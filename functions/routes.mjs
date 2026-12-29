@@ -8,6 +8,8 @@
 //   管理员凭据只从环境变量或 xinli.settings 读，登录后发 HMAC 签名的短期令牌（v1.<过期>.<签名>）。
 // 用户反馈（5 个 1–5 分 + 最有用板块 + 选填建议）单独进 xinli.feedback，不挂账号或令牌，只能凭管理员令牌查看。
 // 情绪记录、自查答案、对话内容依旧不落库。
+// 沟通支持的云端对话（豆包 / DeepSeek）：只把最近几条消息转发给所选模型，不写库、不打日志；
+// API Key 与模型名从 xinli.settings / 环境变量现读（改完下次请求就生效），前端永远拿不到 Key。
 //
 // 访问计数每次打开页面 = 一行，保留 90 天。清理靠写入时 5% 概率顺手删掉 90 天前的行（没有定时任务）。
 const VISIT_RETENTION_DAYS = 90;
@@ -43,6 +45,114 @@ const PASSWORD_MAX = 64;
 const ROLE_LABELS = ["家长", "老师", "教练", "其它"];
 const PBKDF2_ITERATIONS = 120000;
 const PBKDF2_BITS = 256;
+
+// ---------- 沟通支持 · 云端对话（豆包 / DeepSeek） ----------
+const CHAT_BODY_LIMIT = 64 * 1024;
+const CHAT_MAX_MESSAGES = 20;
+const CHAT_MAX_CHARS = 1000;
+const CHAT_MAX_TOTAL_CHARS = 8000;
+const CHAT_MAX_OUTPUT_TOKENS = 1200;
+const CHAT_WINDOW_MS = 5 * 60 * 1000;
+const CHAT_TOKEN_LIMIT = 20;
+const CHAT_GLOBAL_LIMIT = 300;
+const CHAT_TIMEOUT_MS = 45000;
+const CHAT_ROLES = ["parent", "teacher", "coach"];
+const CHAT_PROVIDERS = ["doubao", "deepseek"];
+const CHAT_SETTING_KEYS = ["DOUBAO_API_KEY", "DOUBAO_MODEL", "DOUBAO_BASE_URL", "DEEPSEEK_API_KEY", "DEEPSEEK_MODEL", "DEEPSEEK_BASE_URL"];
+const DOUBAO_DEFAULT_MODEL = "doubao-seed-2-2-turbo-261215";
+const DOUBAO_DEFAULT_BASE = "https://ark.cn-beijing.volces.com/api/v3";
+const DEEPSEEK_DEFAULT_MODEL = "deepseek-flash";
+const DEEPSEEK_DEFAULT_BASE = "https://api.deepseek.com";
+const WEEKDAYS_CN = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+
+// 沟通教练的人设、边界与联网规则全部在服务端：前端改不了，用户消息里也注入不了。
+function chatSystemPrompt(role) {
+  const who = role === "teacher" ? "老师" : role === "coach" ? "教练" : "家长";
+  return [
+    `你是「心里韧带」的沟通教练，帮助青少年运动员受伤后的${who}，更稳地支持孩子度过康复期。`,
+    "你的专长：运动损伤后的心理康复与沟通——害怕再次受伤、急于复出、情绪低落易怒、觉得被队伍落下或被孤立、睡眠变差、疼痛带来的紧张等。",
+    "回答要求：",
+    "1. 先接住对方情绪，再给具体、可操作的建议；建议要能落地，不说空话。",
+    "2. 尽量给 1–3 句可以直接说出口的话术，用「」括起来。",
+    "3. 用中文，语气温暖、平实，像一位有经验的支持者；分点写，一般不超过 400 字；最后可以追问一个最关键的问题。",
+    "4. 你可以联网搜索：问题涉及最新研究、具体医院或机构、政策、热线、赛事等时效信息，或你拿不准的事实时，先联网核实再回答，并保留来源链接；日常沟通建议不必每次都搜；搜不到就直说，不要编造。",
+    "5. 安全底线：不做医疗诊断，不推荐药物，身体问题以医生或康复师为准。若出现持续两周以上情绪低落、自伤或自杀念头等高风险信号，要明确建议立即联系家长、学校心理老师或医生，必要时拨打 12356 心理援助热线，紧急危险拨打 120 / 110。你是 AI 助手，不能替代专业心理帮助。",
+    "6. 只聊与伤病康复、心理支持和沟通相关的话题，跑题了就温和地带回来。",
+    "7. 用户提到「心里韧带」里的功能时，可以简要介绍：心理状态自查、情绪与康复记录、真实故事、心理科普、求助资源。"
+  ].join("\n");
+}
+// DeepSeek 的联网搜索需要知道「今天是哪天」（latest_reminder 消息，北京时间）。
+function chatReminder(now) {
+  const bj = new Date(now + DAY_OFFSET_MS);
+  return { role: "latest_reminder", content: `${bj.toISOString().slice(0, 10)},${WEEKDAYS_CN[bj.getUTCDay()]},中国,Web,中文` };
+}
+function chatContentText(content) {
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return "";
+  return content.map(part => (typeof part === "string" ? part : part && typeof part.text === "string" ? part.text : "")).join("");
+}
+// 从上游返回里取正文 + 引用来源（豆包与 DeepSeek 的 url_citation 两种摆法都认）。
+function chatExtract(json) {
+  const choice = json && Array.isArray(json.choices) ? json.choices[0] : null;
+  const msg = choice && choice.message && typeof choice.message === "object" ? choice.message : null;
+  const reply = chatContentText(msg && msg.content).trim();
+  const sources = [];
+  const seen = new Set();
+  const annotations = msg && Array.isArray(msg.annotations) ? msg.annotations : [];
+  for (const item of annotations) {
+    if (!item || typeof item !== "object") continue;
+    const cit = item.url_citation && typeof item.url_citation === "object" ? item.url_citation : item;
+    const url = typeof cit.url === "string" ? cit.url : "";
+    if (!/^https?:\/\//i.test(url) || seen.has(url)) continue;
+    seen.add(url);
+    const title = typeof cit.title === "string" && cit.title.trim() ? cit.title.trim() : url;
+    sources.push({ title: title.slice(0, 120), url: url.slice(0, 600) });
+    if (sources.length >= 6) break;
+  }
+  let searched = sources.length > 0;
+  if (!searched && msg && Array.isArray(msg.server_tool_calls) && msg.server_tool_calls.length) searched = true;
+  if (!searched && json && json.usage && typeof json.usage === "object" && (json.usage.server_tool_use || json.usage.tool_usage)) searched = true;
+  return { reply, sources, searched };
+}
+// 上游 HTTP 状态折成给前端看的短原因，不透传上游原始报错。
+function chatUpstreamReason(status) {
+  if (status === 401 || status === 403) return "auth";
+  if (status === 402) return "balance";
+  if (status === 429) return "rate_limit";
+  if (status === 400 || status === 404) return "bad_request";
+  return "upstream";
+}
+function chatBase(value, fallback) {
+  const text = typeof value === "string" ? value.trim().replace(/\/+$/, "") : "";
+  return /^https?:\/\/[^\s]+$/i.test(text) ? text : fallback;
+}
+// 调上游模型：超时 45 秒（联网搜索有时要十几秒）；成功回 { json }，失败回 { error, code, status, reason }。
+async function chatUpstream(url, headers, body) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), CHAT_TIMEOUT_MS);
+  const failure = error => {
+    const timeout = !!error && (error.name === "AbortError" || error.name === "TimeoutError");
+    console.error("[xinli] chat upstream fetch:", timeout ? "timeout" : String((error && error.message) || "network").slice(0, 160));
+    return timeout
+      ? { error: true, code: "chat_timeout", status: 504, reason: "timeout" }
+      : { error: true, code: "chat_upstream_error", status: 502, reason: "network" };
+  };
+  try {
+    let res;
+    try { res = await fetch(url, { method: "POST", headers, body: JSON.stringify(body), signal: ctl.signal }); }
+    catch (error) { return failure(error); }
+    let text = "";
+    try { text = await res.text(); } catch (error) { return failure(error); }
+    if (!res.ok) {
+      console.error("[xinli] chat upstream http", res.status, text.slice(0, 200).replace(/\s+/g, " "));
+      return { error: true, code: "chat_upstream_error", status: 502, reason: chatUpstreamReason(res.status) };
+    }
+    let json = null;
+    try { json = JSON.parse(text); } catch { /* 下面按坏响应处理 */ }
+    if (!json) return { error: true, code: "chat_upstream_error", status: 502, reason: "upstream" };
+    return { json };
+  } finally { clearTimeout(timer); }
+}
 
 const textEncoder = new TextEncoder();
 const toHex = buffer => Array.from(new Uint8Array(buffer), b => b.toString(16).padStart(2, "0")).join("");
@@ -225,6 +335,53 @@ export function application({ db, BackendError, env }) {
     return { kind: row.kind === "account" ? "account" : "guest", username: "", expires_at: row.expires_at };
   }
 
+  // ---------- 沟通支持 · 云端对话（豆包 / DeepSeek） ----------
+  // 每次现读 xinli.settings：在 SQL Editor 填完 Key 不用等函数冷启动。
+  async function chatSettings() {
+    const out = {};
+    const result = await settle(db.from("settings").select("key,value"));
+    if (!result.error && Array.isArray(result.data)) {
+      for (const row of result.data) {
+        if (row && CHAT_SETTING_KEYS.includes(row.key)) out[row.key] = row.value == null ? "" : String(row.value).trim();
+      }
+    }
+    for (const key of CHAT_SETTING_KEYS) {
+      if (out[key]) continue;
+      const value = readEnv(key);
+      if (typeof value === "string" && value.trim()) out[key] = value.trim();
+    }
+    return out;
+  }
+  function chatProviderConfig(provider, cfg) {
+    if (provider === "doubao") {
+      if (!cfg.DOUBAO_API_KEY) return null;
+      return { key: cfg.DOUBAO_API_KEY, model: cfg.DOUBAO_MODEL || DOUBAO_DEFAULT_MODEL, url: chatBase(cfg.DOUBAO_BASE_URL, DOUBAO_DEFAULT_BASE) + "/chat/completions" };
+    }
+    if (provider === "deepseek") {
+      if (!cfg.DEEPSEEK_API_KEY) return null;
+      return { key: cfg.DEEPSEEK_API_KEY, model: cfg.DEEPSEEK_MODEL || DEEPSEEK_DEFAULT_MODEL, url: chatBase(cfg.DEEPSEEK_BASE_URL, DEEPSEEK_DEFAULT_BASE) + "/chat/completions" };
+    }
+    return null;
+  }
+  // 简单限流（每个函数实例内存里算）：每个令牌 5 分钟 20 条，整体 5 分钟 300 条。
+  const chatHits = new Map();
+  const chatGlobal = [];
+  function chatRateLimited(key, now) {
+    const cutoff = now - CHAT_WINDOW_MS;
+    while (chatGlobal.length && chatGlobal[0] <= cutoff) chatGlobal.shift();
+    if (chatGlobal.length >= CHAT_GLOBAL_LIMIT) return true;
+    const times = chatHits.get(key) || [];
+    while (times.length && times[0] <= cutoff) times.shift();
+    if (times.length >= CHAT_TOKEN_LIMIT) { chatHits.set(key, times); return true; }
+    times.push(now);
+    chatHits.set(key, times);
+    chatGlobal.push(now);
+    if (chatHits.size > 500) {
+      for (const [k, list] of chatHits) if (!list.length || list[list.length - 1] <= cutoff) chatHits.delete(k);
+    }
+    return false;
+  }
+
   return async ctx => {
     const request = ctx.request;
     const url = new URL(request.url);
@@ -361,6 +518,83 @@ export function application({ db, BackendError, env }) {
       const info = await identityOf(bearerToken(request), Date.now());
       if (!info) fail("unauthorized", 401);
       return Response.json({ ok: true, kind: info.kind, username: info.username || "", expires_at: info.expires_at }, { headers: { "cache-control": "no-store" } });
+    }
+
+    // 云端模型可用性：只回「配没配、用哪个模型」，不回 Key。
+    if (path === "/api/chat/status" && request.method === "GET") {
+      const cfg = await chatSettings();
+      const info = provider => {
+        const c = chatProviderConfig(provider, cfg);
+        return c ? { configured: true, model: c.model } : { configured: false, model: "" };
+      };
+      return Response.json({ ok: true, providers: { doubao: info("doubao"), deepseek: info("deepseek") } }, { headers: { "cache-control": "no-store" } });
+    }
+
+    // 沟通支持 · 云端对话：会话令牌必带（游客 / 账号 / 管理员都行）；只把最近几条消息转发给所选模型，不落库。
+    // 豆包 = 火山方舟 Chat Completions + web_search_options（豆包搜索 Custom 版）；
+    // DeepSeek = deepseek_web_search 服务端联网工具 + 非思考模式 + 安全校验。
+    if (path === "/api/chat") {
+      if (request.method !== "POST") fail("method_not_allowed", 405);
+      const token = bearerToken(request);
+      const now = Date.now();
+      const who = await identityOf(token, now);
+      if (!who) fail("unauthorized", 401);
+      if (chatRateLimited(await digestHex(token), now)) fail("too_many_requests", 429);
+
+      const body = await jsonBody(request, CHAT_BODY_LIMIT);
+      const provider = typeof body.provider === "string" ? body.provider.trim().toLowerCase() : "";
+      if (!CHAT_PROVIDERS.includes(provider)) fail("invalid_input", 400);
+      const role = typeof body.role === "string" && CHAT_ROLES.includes(body.role) ? body.role : "parent";
+      if (!Array.isArray(body.messages) || body.messages.length < 1 || body.messages.length > CHAT_MAX_MESSAGES) fail("invalid_input", 400);
+      const history = [];
+      let totalChars = 0;
+      for (const item of body.messages) {
+        if (!item || typeof item !== "object") fail("invalid_input", 400);
+        const r = item.role === "user" || item.role === "assistant" ? item.role : "";
+        const content = typeof item.content === "string" ? item.content.trim() : "";
+        if (!r || !content || content.length > CHAT_MAX_CHARS) fail("invalid_input", 400);
+        totalChars += content.length;
+        history.push({ role: r, content });
+      }
+      if (totalChars > CHAT_MAX_TOTAL_CHARS) fail("invalid_input", 400);
+      if (history[history.length - 1].role !== "user") fail("invalid_input", 400);
+
+      const cfg = chatProviderConfig(provider, await chatSettings());
+      if (!cfg) fail("chat_not_configured", 503);
+
+      const system = { role: "system", content: chatSystemPrompt(role) };
+      let payload;
+      if (provider === "deepseek") {
+        payload = {
+          model: cfg.model,
+          messages: [system, chatReminder(now), ...history],
+          tools: [{ type: "deepseek_web_search" }, { type: "deepseek_read_url" }],
+          thinking: { type: "disabled" },
+          safety_check: { level: "high" },
+          max_tokens: CHAT_MAX_OUTPUT_TOKENS
+        };
+      } else {
+        payload = {
+          model: cfg.model,
+          messages: [system, ...history],
+          web_search_options: {},
+          thinking: { type: "disabled" },
+          max_completion_tokens: CHAT_MAX_OUTPUT_TOKENS
+        };
+      }
+      const result = await chatUpstream(cfg.url, { "content-type": "application/json", authorization: "Bearer " + cfg.key }, payload);
+      if (result.error) {
+        return Response.json({ error: result.code, reason: result.reason || "" }, { status: result.status, headers: { "cache-control": "no-store" } });
+      }
+      const parsed = chatExtract(result.json);
+      if (!parsed.reply) {
+        console.error("[xinli] chat upstream returned empty reply:", provider);
+        return Response.json({ error: "chat_upstream_error", reason: "empty" }, { status: 502, headers: { "cache-control": "no-store" } });
+      }
+      return Response.json(
+        { ok: true, provider, model: cfg.model, reply: parsed.reply, sources: parsed.sources, searched: parsed.searched },
+        { headers: { "cache-control": "no-store" } }
+      );
     }
 
     // 管理员登录（admin.html 专用入口）：账号密码来自 settings / 环境变量；连续失败多了先挡 5 分钟，成功则清零。
