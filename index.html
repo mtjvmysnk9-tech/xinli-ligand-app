@@ -241,16 +241,29 @@ var SCIENCE = [
     "如果身边有正在康复的朋友，除了询问伤势，也可以关心他们最近的心情，尊重他们的恢复节奏，让他们感受到自己依然属于这个集体。"
   ] }
 ];
-var STORY1 = {
-  id:"st1",
-  title:"伤口愈合之后——看见运动损伤后的心理重建",
-  meta:"叶雨涵 · 艺术体操 · 练习 9 年 · 国家二级运动员 · 3 分 15 秒",
-  src:"assets/story-1.mp4", poster:"assets/story-1-poster.jpg",
-  intro:[
-    "练习艺术体操 9 年的国家二级运动员叶雨涵，在一次训练中右脚软组织挫伤，受伤后脚止不住地发抖。她担心右脚再次受伤，做动作时会刻意收着重心；康复时看着队友继续练习，自己跟不上，也曾自我怀疑。",
-    "明明身体已经恢复了，却还是不敢放开做动作——这些不容易被发现的困境，她曾默默藏在心里。她想对正在经历伤痛的运动员说：不用逼自己，慢慢跨过心里那道坎，重新站上赛场。"
-  ]
-};
+var STORIES = [
+  {
+    id:"st1",
+    title:"伤口愈合之后——看见运动损伤后的心理重建",
+    meta:"叶雨涵 · 艺术体操 · 练习 9 年 · 国家二级运动员 · 3 分 15 秒",
+    src:"assets/story-1.mp4", poster:"assets/story-1-poster.jpg",
+    intro:[
+      "练习艺术体操 9 年的国家二级运动员叶雨涵，在一次训练中右脚软组织挫伤，受伤后脚止不住地发抖。她担心右脚再次受伤，做动作时会刻意收着重心；康复时看着队友继续练习，自己跟不上，也曾自我怀疑。",
+      "明明身体已经恢复了，却还是不敢放开做动作——这些不容易被发现的困境，她曾默默藏在心里。她想对正在经历伤痛的运动员说：不用逼自己，慢慢跨过心里那道坎，重新站上赛场。"
+    ]
+  },
+  {
+    id:"st2",
+    title:"运动损伤带来的真正危险",
+    meta:"第一人称自述 · 手部骨折 · 1 分 30 秒",
+    src:"assets/story-2.mp4", poster:"assets/story-2-poster.jpg",
+    intro:[
+      "“手骨折后不敢发力，还要面对家长的压力。”这是一个手骨折后还在跟自己较劲的同学的第一人称自述：石膏拆了快两周，医生说骨头已经长好了，可每次试着握拳、拿稍微重一点的东西，手腕那里就会传来一阵说不清的酸胀感——不是疼，却让人心里发毛，脑子里总有个声音在说：万一又断了呢？",
+      "爸爸看不下去了，“都拆石膏了你还怕什么”“你就是懒找借口”——他想解释，话到嘴边又咽了回去。他知道爸爸是着急，可他现在最需要的不是被催，而是有人跟他说一句“不急，慢慢来”。"
+    ]
+  }
+];
+function storyById(id) { return STORIES.filter(function (x) { return x.id === id; })[0] || null; }
 var FEELS = {
   injured: {
     q:"回想自己的受伤与康复经历，此刻你的心情是？",
@@ -515,17 +528,15 @@ function viewStories() {
   h += '<div class="para" style="padding:0 4px">每一段康复经历，都有一些旁人难以察觉的时刻。</div>';
   h += '<div class="para" style="padding:0 4px">有人因为担心再次受伤，在完成熟悉的动作时有所保留；有人因为不愿错过重要的比赛，急于重返赛场；也有人在长期无法参与训练的日子里，逐渐失去了原本的归属感。</div>';
   h += '<div class="para" style="padding:0 4px">对于正在经历运动损伤的人来说，这些故事或许能带来一些共鸣。对于没有类似经历的人来说，这也是一个了解他们内心世界的机会。</div>';
-  h += '<button class="card col storybtn" data-act="story" data-arg="st1">'
-    + '<div class="between"><span class="row" style="gap:6px;color:var(--brand)">' + I(P.video, 16) + '<span class="mut" style="color:var(--brand)">故事一 · 视频</span></span><span class="mut">' + I(P.chev, 14) + '</span></div>'
-    + '<div class="sub" style="font-weight:700;color:var(--ink);font-size:14px;line-height:1.55">' + esc(STORY1.title) + '</div>'
-    + '<div class="mut">' + esc(STORY1.meta) + '</div>'
-    + '<div class="sub">' + esc(STORY1.intro[0]) + '</div>'
-    + '</button>';
-  h += '<div class="card col" style="gap:5px;opacity:.72">'
-    + '<div class="row" style="gap:6px;color:var(--mut)">' + I(P.video, 16) + '<span class="mut">故事二 · 视频</span></div>'
-    + '<div class="sub" style="font-weight:700;color:var(--sub)">故事二</div>'
-    + '<div class="mut">视频待上传，敬请期待</div>'
-    + '</div>';
+  var sn = ["故事一", "故事二"];
+  STORIES.forEach(function (st, i) {
+    h += '<button class="card col storybtn" data-act="story" data-arg="' + st.id + '">'
+      + '<div class="between"><span class="row" style="gap:6px;color:var(--brand)">' + I(P.video, 16) + '<span class="mut" style="color:var(--brand)">' + (sn[i] || "故事") + ' · 视频</span></span><span class="mut">' + I(P.chev, 14) + '</span></div>'
+      + '<div class="sub" style="font-weight:700;color:var(--ink);font-size:14px;line-height:1.55">' + esc(st.title) + '</div>'
+      + '<div class="mut">' + esc(st.meta) + '</div>'
+      + '<div class="sub">' + esc(st.intro[0]) + '</div>'
+      + '</button>';
+  });
   return h + '</div>';
 }
 function viewJournal() {
@@ -671,13 +682,15 @@ function viewSupport() {
 function viewDetail() {
   var h = '<div class="col fade">';
   if (S.detail.kind === "story") {
-    h += '<span class="chip on" style="align-self:flex-start;cursor:default">真实故事 · 故事一</span>';
-    h += '<div class="h" style="font-size:19px;line-height:1.5">' + esc(STORY1.title) + '</div>';
-    h += '<div class="mut">' + esc(STORY1.meta) + '</div>';
-    h += '<div class="vidwrap"><video controls playsinline preload="metadata" poster="' + STORY1.poster + '" src="' + STORY1.src + '"></video></div>';
-    STORY1.intro.forEach(function (p) { h += '<div class="para">' + esc(p) + '</div>'; });
+    var st = storyById(S.detail.id) || STORIES[0];
+    var si = STORIES.indexOf(st);
+    h += '<span class="chip on" style="align-self:flex-start;cursor:default">真实故事 · ' + (si === 0 ? "故事一" : "故事二") + '</span>';
+    h += '<div class="h" style="font-size:19px;line-height:1.5">' + esc(st.title) + '</div>';
+    h += '<div class="mut">' + esc(st.meta) + '</div>';
+    h += '<div class="vidwrap"><video controls playsinline preload="metadata" poster="' + st.poster + '" src="' + st.src + '"></video></div>';
+    st.intro.forEach(function (p) { h += '<div class="para">' + esc(p) + '</div>'; });
     h += '<button class="btn" data-act="tab" data-arg="journal">看完想记一笔？去记录</button>';
-    h += '<div class="mut">视频由项目团队的学生访谈拍摄制作。</div>';
+    h += '<div class="mut">视频由项目团队的学生拍摄制作。</div>';
   } else {
     var idx = -1, a = null;
     SCIENCE.forEach(function (x, i) { if (x.id === S.detail.id) { a = x; idx = i; } });
@@ -694,7 +707,7 @@ function viewDetail() {
   return h + '</div>';
 }
 function detailTitle() {
-  if (S.detail.kind === "story") return STORY1.title;
+  if (S.detail.kind === "story") { var st = storyById(S.detail.id); return st ? st.title : "真实故事"; }
   var a = SCIENCE.filter(function (x) { return x.id === S.detail.id; })[0];
   return a ? a.title : "心理科普";
 }
