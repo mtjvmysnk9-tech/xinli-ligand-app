@@ -2,8 +2,8 @@
 
 给受伤运动员（以及家长、老师、教练）的康复心理支持 H5：状态自查、情绪记录、真实复出故事与视频、心理科普、沟通支持对话、求助资源。记录只存在本机浏览器；后端只做「登录门（游客 / 注册 / 账号）、匿名用户反馈、管理员后台（人数 + 反馈）」。
 
-- 线上地址：<https://mtjvmysnk9-tech.github.io/xinli-ligand-app/>
-- 管理后台：<https://mtjvmysnk9-tech.github.io/xinli-ligand-app/admin.html>
+- 线上地址（GitHub Pages）：<https://mtjvmysnk9-tech.github.io/xinli-ligand-app/> ；管理后台 <https://mtjvmysnk9-tech.github.io/xinli-ligand-app/admin.html>
+- 线上镜像（Netlify，GitHub Pages 打不开时用）：<https://tiny-rugelach-36c2ab.netlify.app/> ；管理后台 <https://tiny-rugelach-36c2ab.netlify.app/admin.html>
 
 ## 结构
 
@@ -31,7 +31,7 @@
 2. 写管理员账号密码：`xinli.settings` 的 `ADMIN_USER` / `ADMIN_PASS` 两行
 3. 新建 Edge Function `xinli`（代码文件名 `index.ts`，**Verify JWT 关掉**），粘贴 `supabase/xinli-function.ts`
 
-接口基址 `https://fqbkcxyojogknhbashng.supabase.co/functions/v1/xinli`。`index.html` / `admin.html` 按域名选基址：GitHub Pages 用上面这个地址；`localhost` / `127.0.0.1` 走本地 `/functions/v1/app`；其它地址（含直接双击 `file://`）按离线模式，不弹登录门、反馈不能提交。
+接口基址 `https://fqbkcxyojogknhbashng.supabase.co/functions/v1/xinli`。`index.html` / `admin.html` 选基址：任何公网 `http(s)` 域名（GitHub Pages、Netlify 镜像等）用这个接口地址；`localhost` / `127.0.0.1` / 局域网 IP（`192.168.*`、`10.*`、`172.16–31.*`）走本地 `/functions/v1/app`；`file://` 直接双击按离线模式，不弹登录门、反馈不能提交。
 
 ## 本地运行
 
