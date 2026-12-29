@@ -1,47 +1,60 @@
-# 心里韧带 Ligament
+# 心里韧带 · Back in Play
 
-评估青少年心理韧性的移动端 H5 原型：情绪自查量表、韧性训练打卡、沟通支持对话与真实康复案例，管理端只读聚合统计。
+给受伤运动员（以及家长、老师、教练）的康复心理支持 H5：状态自查、情绪记录、真实复出故事与视频、心理科普、沟通支持对话、求助资源。记录只存在本机浏览器；后端只做「登录门（游客 / 注册 / 账号）、匿名用户反馈、管理员后台（人数 + 反馈）」。
 
-线上地址（本仓库经 GitHub Pages 部署）：<https://mtjvmysnk9-tech.github.io/xinli-ligand-app/>
-正式站点（含真实上报）：<https://xinli-ligand-t3tamdheczu.qoder.zone/>
-
-- 产品定义：目标用户（有情绪困扰但不知道如何开口的青少年）、核心任务（30 秒完成一次自查）、五个模块的信息架构与跳转逻辑。
-- 量表口径设计：采用国际韧性量表简化版；统计以「人·日」为单位而不是以记录条数为单位，避免记录多的人被放大。
-- 案例内容：真实康复长文 + 可播放视频，来源可追溯；食物糖量清单 22 项按红绿灯分级。
-- 后台呈现范围决策：管理端只读进入记录（谁、什么时候、什么方式），情绪记录和对话内容不上传，降低隐私面。
-- 代码由 AI 辅助生成，我负责需求拆解、口径定义、逐条验收与线上验证。
+- 线上地址：<https://mtjvmysnk9-tech.github.io/xinli-ligand-app/>
+- 管理后台：<https://mtjvmysnk9-tech.github.io/xinli-ligand-app/admin.html>
 
 ## 结构
 
-| 文件 | 作用 |
+| 路径 | 作用 |
 | --- | --- |
-| `index.html` | 访客端单页应用，记录保存在浏览器 `localStorage` |
-| `admin.html` | 管理端仪表盘，读取服务端聚合接口，含 CSV 导出 |
-| `functions/` | 后端 Edge Function（认证、会话、限流、导出） |
+| `index.html` | 手机端单页：登录门 → 六站旅程（首页 / 自查 / 记录 / 发现 / 支持）+ 用户反馈 + 页内管理后台 |
+| `admin.html` | 电脑端完整管理后台：管理员登录、人数统计、匿名反馈列表、导出 CSV |
+| `functions/routes.mjs` | 全部接口逻辑（与存储、HTTP 外壳解耦，只维护这一份） |
+| `supabase/xinli-schema.sql` | 建表 SQL：schema `xinli` + 5 张表 + RLS |
+| `supabase/xinli-pgdb.mjs` | Postgres 适配器（参数化 SQL） |
+| `supabase/xinli-http.mjs` | Supabase 网关路径还原、CORS、统一错误 |
+| `supabase/xinli-function.ts` | 生成的单文件函数（粘进 Supabase 函数 `xinli` 的 `index.ts`，勿手改） |
+| `supabase/DEPLOY-SUPABASE.md` | 后端部署说明与接口一览 |
+| `dev/serve-local.mjs` | 本地端到端预览（静态页 + 真路由 + 内存假引擎） |
+| `dev/build-supabase.mjs` | 生成 `supabase/xinli-function.ts` |
+| `dev/test-supabase.mjs` | 后端回归测试（真路由 + 真 Postgres 适配器 + 假 SQL 引擎） |
+| `dev/pg-engine.mjs` | 假 Postgres 引擎（只给上面两个脚本用） |
 | `miniprogram/` | 微信小程序版本（原生框架） |
-| `dev/serve.mjs` | 本地演练服务器（Deno） |
 
-无构建步骤、无依赖包，纯静态。
+## 后端部署（Supabase 免费版）
 
-## 两处部署的差别
+项目 `fqbkcxyojogknhbashng`，独立 schema `xinli`、独立 Edge Function `xinli`；步骤见 `supabase/DEPLOY-SUPABASE.md`（桌面 `心理韧带后端部署/` 有带现成管理员账密 SQL 的操作手册）：
 
-后端接口跑在另一台主机上，网关对写操作校验 `Origin`，只接受来自正式站点自身的请求。因此同一份代码在 GitHub Pages 上会自动降级：
+1. 建表：SQL Editor 里跑 `supabase/xinli-schema.sql`
+2. 写管理员账号密码：`xinli.settings` 的 `ADMIN_USER` / `ADMIN_PASS` 两行
+3. 新建 Edge Function `xinli`（代码文件名 `index.ts`，**Verify JWT 关掉**），粘贴 `supabase/xinli-function.ts`
 
-| | 正式站点 | 本仓库（GitHub Pages） |
-| --- | --- | --- |
-| 注册与记录 | 本机保存 + 匿名上报 | 仅本机保存，「本地演示模式」 |
-| 管理端聚合数据 | 可读 | 可读（读接口 CORS 开放） |
-
-## 数据说明
-
-- 情绪自查结果仅存本机，不上传服务端。
-- 管理端只记录「谁在什么时候用什么方式进入」，不记录具体内容。
-- 正式站点上有用于演示的批量样例记录，与管理端看到的早期数字来自同一批数据。
+接口基址 `https://fqbkcxyojogknhbashng.supabase.co/functions/v1/xinli`。`index.html` / `admin.html` 按域名选基址：GitHub Pages 用上面这个地址；`localhost` / `127.0.0.1` 走本地 `/functions/v1/app`；其它地址（含直接双击 `file://`）按离线模式，不弹登录门、反馈不能提交。
 
 ## 本地运行
 
 ```
-deno run --allow-net --allow-env --allow-read dev/serve.mjs
+deno run --allow-read --allow-net --allow-env dev/serve-local.mjs
 ```
 
-或直接双击 `index.html`（`localStorage` 在 `file://` 下同样可用）。
+打开 <http://127.0.0.1:8791/>（管理后台 `/admin.html`）；默认管理员 `admin` / `xinli-local-test-2026`，可用环境变量 `ADMIN_USER` / `ADMIN_PASS` 覆盖。数据只在内存里，重启即清空。
+
+或直接双击 `index.html`（离线模式，记录存 `localStorage`）。
+
+## 测试与构建
+
+```
+deno run --allow-read --allow-env dev/test-supabase.mjs
+deno run --allow-read --allow-write dev/build-supabase.mjs
+```
+
+改了 `functions/routes.mjs` 或 `supabase/*.mjs` 之后要重新跑 `build-supabase.mjs`，再到 Supabase 控制台 `xinli` 函数里替换代码并 Deploy updates。
+
+## 数据与隐私
+
+- 情绪记录、自查答案、对话内容只存在浏览器 `localStorage`，不上传。
+- 后端只存：访问计数、匿名用户反馈（5 个 1–5 分 + 最有用板块 + 选填建议，不挂账号）、登录门账号（用户名 + PBKDF2 摘要）、会话令牌摘要。
+- 管理后台只显示人数数字和匿名反馈：没有用户名列表，看不出哪条反馈是谁提交的。
+- 管理员账号密码只存在服务端（`xinli.settings`），不在网页源码里；登录状态 12 小时有效。

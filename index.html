@@ -113,6 +113,33 @@ svg{display:block}
 .qt{font-family:"Noto Serif SC","Songti SC","STSong",serif;font-size:15.5px;line-height:1.85;margin-top:8px;letter-spacing:.4px}
 .foot{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:4px 0 2px}
 .foot a{color:var(--brand-deep);text-decoration:none;font-size:11px;border-bottom:1px dotted rgba(28,107,94,.4)}
+/* ===== 登录门 · 用户反馈 · 管理后台 ===== */
+.gate-wrap{margin:-14px -14px 0;display:flex;flex-direction:column;min-height:100%}
+.gate-hero{position:relative;padding:30px 22px 76px;border-radius:0 0 30px 30px;overflow:hidden;color:#F5F1E6;background:linear-gradient(158deg,#0A2A25 0%,#0F3D36 40%,#176050 78%,#2E9587 128%)}
+.gate-hero::after{content:"";position:absolute;inset:0;background:radial-gradient(320px 200px at 84% 4%,rgba(233,196,106,.30),transparent 62%);pointer-events:none}
+.gate-body{position:relative;margin:-46px 14px 0;display:flex;flex-direction:column;gap:12px;padding-bottom:8px}
+.gate-or{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--mut);padding:0 4px}
+.gate-or::before,.gate-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.inp{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:13px;background:#FAF8F3;color:var(--ink)}
+.inp:focus{outline:2px solid rgba(47,158,143,.35);outline-offset:-1px}
+.msgbox{border-radius:14px;padding:10px 12px;font-size:12px;line-height:1.65;border:1px solid rgba(47,158,143,.3);background:var(--brand-soft);color:var(--brand-deep)}
+.msgbox.bad{border-color:rgba(214,69,69,.35);background:var(--danger-bg);color:var(--danger)}
+.linkbtn{border:none;background:none;padding:0;color:var(--brand-deep);font:inherit;font-size:inherit;cursor:pointer;border-bottom:1px dotted rgba(28,107,94,.45)}
+.foot .linkbtn{font-size:11px}
+.fbs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.fbs button{border:1px solid var(--line);background:#FFFEFB;border-radius:12px;padding:8px 0;font-size:13px;font-weight:700;color:var(--sub);cursor:pointer}
+.fbs button.on{background:linear-gradient(135deg,#1C6B5E,#2F9E8F);border-color:transparent;color:#fff}
+.fbq{display:flex;flex-direction:column;gap:6px}
+.fbq .sub{font-weight:700;color:var(--ink)}
+.fbpill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:10px;font-weight:700;background:var(--brand-soft);color:var(--brand-deep);white-space:nowrap}
+.fbrow{display:flex;flex-direction:column;gap:5px}
+.fbrow + .fbrow{border-top:1px solid var(--line);padding-top:10px}
+.adm-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.adm-stat{border-radius:16px;padding:12px;color:#F5F1E6;background:linear-gradient(160deg,#0F3D36,#15584C)}
+.adm-stat b{display:block;font-size:22px;font-weight:900;color:var(--sand);line-height:1.25}
+.adm-stat span{display:block;font-size:10.5px;letter-spacing:.4px;color:rgba(245,241,230,.82)}
+.adm-stat i{display:block;font-style:normal;font-size:10px;color:rgba(245,241,230,.58);margin-top:2px}
+a.btn{display:block}
 </style>
 </head>
 <body>
@@ -377,7 +404,7 @@ var TABS = [
   { key:"discover", icon:"chat", label:"发现" },
   { key:"support", icon:"shield", label:"支持" }
 ];
-var TITLES = { home:"心里韧带", check:"心理状态自查", journal:"情绪与康复记录", discover:"故事与科普", support:"支持与求助", account:"账号与访问" };
+var TITLES = { home:"心里韧带", check:"心理状态自查", journal:"情绪与康复记录", discover:"故事与科普", support:"支持与求助", account:"账号与访问", feedback:"用户反馈", admin:"管理后台" };
 var SEED = [
   { id:4, date:"11/8", mood:3, worry:4, confidence:6, note:"今天慢跑 10 分钟没有疼，开心。" },
   { id:3, date:"11/6", mood:2, worry:6, confidence:5, note:"复查说恢复得不错，但还是怕变向。" },
@@ -388,8 +415,10 @@ function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "
 function loadEntries() { try { var v = JSON.parse(localStorage.getItem("xl-entries-v1")); return Array.isArray(v) && v.length ? v : SEED; } catch (e) { return SEED; } }
 var S = { tab:"home", detail:null, disc:"stories", sup:"talk", role:"parent", openSit:null, quiz:-1, answers:[], mood:2, worry:5, confidence:5, note:"", entries:loadEntries(), saved:false,
   chat:{ msgs:[{ who:"bot", lead:CHAT_GREET.parent, follow:CHAT_HINT.parent }], lastTopic:null, depth:0 }, chatBusy:false, chatDraft:"", chatFocus:false,
-  auth:{ ready:false, user:null, guest:false }, authMode:"login", authBusy:false, authMsg:null,
-  authDraft:{ username:"", password:"", role_label:"" } };
+  auth:{ ready:false, token:"", kind:"", username:"", label:"", expires_at:"" },
+  gate:{ mode:"login", busy:false, msg:null, draft:{ username:"", password:"", role_label:"" } },
+  fb:{ helpful:0, easy:0, reuse:0, clear:0, recommend:0, part:"", suggestion:"", busy:false, done:false, msg:null },
+  admin:{ loaded:false, busy:false, msg:null, stats:null, feedback:null } };
 
 function trend() {
   var data = S.entries.slice(0, 7).reverse(), n = data.length;
@@ -449,7 +478,7 @@ function viewHome() {
   h += "</div></div>";
   h += accountCard();
   h += '<div class="quote-hero"><span class="qmark">&rdquo;</span><span class="qk">Daily Note · 每日一句</span><div class="qt">康复不是回到过去，而是带着经验重新出发。</div></div>';
-  h += '<div class="foot"><span class="mut">故事来自公开报道 · 对话为内置演示 · 非医疗诊断</span><span class="mut">心里韧带 · <a href="https://github.com/mtjvmysnk9-tech/xinli-ligand-app/issues" target="_blank" rel="noopener">在 GitHub 上反馈</a></span></div>';
+  h += '<div class="foot"><span class="mut">故事来自公开报道 · 对话为内置演示 · 非医疗诊断</span><span class="mut">心里韧带 · <button class="linkbtn" data-act="tab" data-arg="feedback">用户反馈</button></span></div>';
   return h + "</div>";
 }
 function viewCheck() {
@@ -594,13 +623,22 @@ function detailTitle() {
   return ARTICLES.filter(function (x) { return x.id === d.id; })[0].title;
 }
 function render() {
+  var navEl = document.getElementById("nav"), main = document.getElementById("main"), tabEl = document.getElementById("tabbar");
+  if (gateOpen()) {
+    navEl.style.display = "none"; tabEl.style.display = "none";
+    navEl.innerHTML = ""; tabEl.innerHTML = "";
+    main.innerHTML = viewGate();
+    main.scrollTop = 0;
+    return;
+  }
+  navEl.style.display = ""; tabEl.style.display = "";
   var title = S.detail ? detailTitle() : TITLES[S.tab];
   var nav = "";
   if (S.detail) nav += '<button class="back" data-act="back" aria-label="返回">'+I(P.back,18)+"</button>";
+  else if (S.tab === "account" || S.tab === "feedback" || S.tab === "admin") nav += '<button class="back" data-act="back" aria-label="返回首页">'+I(P.back,18)+"</button>";
   nav += "<h1>"+esc(title)+'</h1><span class="capsule">'+I(P.dots,14)+'<span class="div"></span>'+I(P.mini,14)+"</span>";
-  document.getElementById("nav").innerHTML = nav;
-  var body = S.detail ? viewDetail() : S.tab === "home" ? viewHome() : S.tab === "check" ? viewCheck() : S.tab === "journal" ? viewJournal() : S.tab === "discover" ? viewDiscover() : S.tab === "account" ? viewAccount() : viewSupport();
-  var main = document.getElementById("main");
+  navEl.innerHTML = nav;
+  var body = S.detail ? viewDetail() : S.tab === "home" ? viewHome() : S.tab === "check" ? viewCheck() : S.tab === "journal" ? viewJournal() : S.tab === "discover" ? viewDiscover() : S.tab === "account" ? viewAccount() : S.tab === "feedback" ? viewFeedback() : S.tab === "admin" ? viewAdmin() : viewSupport();
   main.innerHTML = body;
   if (S.tab === "support" && S.sup === "talk" && !S.detail) {
     main.scrollTop = main.scrollHeight;
@@ -608,7 +646,7 @@ function render() {
   } else main.scrollTop = 0;
   var tb = "";
   TABS.forEach(function (t) { tb += '<button class="'+(S.tab===t.key&&!S.detail?"on":"")+'" data-act="tab" data-arg="'+t.key+'">'+I(P[t.icon])+"<span>"+t.label+"</span></button>"; });
-  document.getElementById("tabbar").innerHTML = tb;
+  tabEl.innerHTML = tb;
 }
 function openModule(key) {
   S.detail = null;
@@ -670,98 +708,162 @@ function chatSend(text) {
     render();
   }, 550 + Math.random() * 450);
 }
-/* ===== 账号与访问：只调用同源的站点 Function，页面里没有任何密钥 ===== */
-var API = "/functions/v1/app";
-var AUTH_MSG = {
-  invalid_username:"用户名需要 3–32 个字符，只能用字母、数字、下划线或减号，并且以字母或数字开头。",
-  password_too_short:"密码太短了：普通账号至少 10 个字符，管理员至少 15 个。",
-  invalid_password:"密码格式不正确（不能为空，且不超过约 250 个字符）。",
-  invalid_input:"填写内容有格式问题，请检查后重试。",
-  invalid_credentials:"用户名或密码不正确。",
-  username_taken:"这个用户名已经被占用了，换一个试试。",
-  rate_limited:"短时间内尝试次数太多，请稍后再试。",
-  origin_forbidden:"请求来源不被允许，请直接从网站地址打开页面。",
-  login_required:"请先登录。",
-  forbidden:"这个操作需要管理员身份。",
-  registration_unconfirmed:"注册结果暂时无法确认。请稍后用同一个用户名再登录一次：能登进去就说明账号已经建好了。",
-  admin_setup_unconfirmed:"管理员账号设置结果无法确认，请稍后重新打开本页核对。",
-  session_unavailable:"暂时无法建立会话，请稍后再试。",
-  logout_unconfirmed:"退出结果无法确认，请稍后重试。",
-  limiter_unavailable:"安全限流服务暂不可用，为了保护账号暂不放行，请稍后再试。",
-  limiter_busy:"操作过于频繁，请稍后再试。",
-  payload_too_large:"填写的内容太长了。",
-  database_unavailable:"服务暂时不可用，请稍后再试。",
-  service_unavailable:"服务暂时不可用，请稍后再试。"
-};
-function authFail(data) {
-  var code = data && data.error ? data.error : "unknown";
-  return AUTH_MSG[code] || ("操作没有成功（" + code + "），请稍后再试。");
+/* ===== 账号与访问：游客 / 注册 / 登录（管理员共用登录入口），接口在 Supabase（函数名 xinli） ===== */
+var API = (function () {
+  var host = (location.hostname || "").toLowerCase();
+  if (host === "localhost" || host === "127.0.0.1" || host === "[::1]" || host === "::1") return "/functions/v1/app";
+  if (host === "mtjvmysnk9-tech.github.io" || /(^|\.)qoder\.zone$/.test(host)) return "https://fqbkcxyojogknhbashng.supabase.co/functions/v1/xinli";
+  return "";
+})();
+var ROLE_LABELS = ["家长","老师","教练","其它"];
+var USERNAME_RE = /^[A-Za-z0-9_\u4e00-\u9fa5]{2,20}$/;
+var AUTH_KEY = "xinli.auth.v1", OFFLINE_KEY = "xinli.offline";
+var FB_PARTS = [
+  { k:"check", label:"心理状态自查" },
+  { k:"journal", label:"情绪与康复记录" },
+  { k:"stories", label:"真实故事 · 视频" },
+  { k:"science", label:"心理科普" },
+  { k:"talk", label:"沟通支持" },
+  { k:"help", label:"求助资源" },
+  { k:"all", label:"都差不多" }
+];
+var FB_ITEMS = [
+  { key:"helpful", q:"① 这个网站的内容和功能，对你有帮助吗？", low:"1＝完全没有帮助", high:"5＝非常有帮助" },
+  { key:"easy", q:"② 网站操作起来方便吗？", low:"1＝非常不方便", high:"5＝非常方便" },
+  { key:"reuse", q:"③ 以后有需要时，你愿意再来用吗？", low:"1＝完全不愿意", high:"5＝非常愿意" },
+  { key:"clear", q:"④ 里面的文字和内容，你看得懂吗？", low:"1＝完全看不懂", high:"5＝都看得懂", optional:true },
+  { key:"recommend", q:"⑤ 你愿意把它推荐给队友、同学或家长吗？", low:"1＝完全不愿意", high:"5＝非常愿意", optional:true }
+];
+
+function savedAuth() {
+  try {
+    var a = JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
+    if (!a || typeof a.token !== "string" || !a.expires_at) return null;
+    if (!(Date.parse(a.expires_at) > Date.now())) { localStorage.removeItem(AUTH_KEY); return null; }
+    return a;
+  } catch (e) { return null; }
 }
-function api(path, body) {
-  var init = body === undefined
-    ? { method:"GET", credentials:"same-origin" }
-    : { method:"POST", credentials:"same-origin", headers:{ "content-type":"application/json" }, body:JSON.stringify(body) };
-  return fetch(API + path, init).then(function (r) {
-    return r.json().then(function (d) { return { status:r.status, data:d }; }, function () { return { status:r.status, data:null }; });
-  });
+function setAuth(j) {
+  S.auth = { ready:true, token:j.token, kind:j.kind === "account" ? "account" : (j.kind === "admin" ? "admin" : "guest"), username:j.username || "", label:j.label || "", expires_at:j.expires_at || "" };
+  try { localStorage.setItem(AUTH_KEY, JSON.stringify({ token:S.auth.token, kind:S.auth.kind, username:S.auth.username, label:S.auth.label, expires_at:S.auth.expires_at })); } catch (e) {}
+  try { sessionStorage.removeItem(OFFLINE_KEY); } catch (e) {}
 }
-function authSay(text, bad) { S.authMsg = { text:text, bad:bad !== false }; }
-// 页面加载只做一件事：读当前状态；没有账号也没有游客凭据时，静默建一个游客会话。
-function authBoot() {
-  api("/api/session").then(function (res) {
-    if (res.status !== 200 || !res.data || !("user" in res.data)) return;
-    S.auth.ready = true;
-    S.auth.user = res.data.user || null;
-    S.auth.guest = !!res.data.guest;
-    if (S.auth.user || S.auth.guest) { render(); return; }
-    api("/api/guest", {}).then(function (g) {
-      if (g.status === 201) S.auth.guest = true;
+function clearAuth() {
+  S.auth = { ready:true, token:"", kind:"", username:"", label:"", expires_at:"" };
+  try { localStorage.removeItem(AUTH_KEY); } catch (e) {}
+}
+function offlineOn() {
+  try { return sessionStorage.getItem(OFFLINE_KEY) === "1"; } catch (e) { return false; }
+}
+function gateOpen() { return !!API && !S.auth.token && !offlineOn(); }
+
+// 所有接口走这里：网络错误折成 status 0，超时 8 秒。
+function apiCall(path, method, body, token) {
+  var headers = {};
+  if (body !== undefined) headers["content-type"] = "application/json";
+  if (token) headers.authorization = "Bearer " + token;
+  var ctl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctl ? setTimeout(function () { ctl.abort(); }, 8000) : null;
+  return fetch(API + path, { method:method, headers:headers, body:body !== undefined ? JSON.stringify(body) : undefined, signal:ctl ? ctl.signal : undefined })
+    .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { status:r.status, data:j || {} }; }); },
+          function () { return { status:0, data:{} }; })
+    .then(function (out) { if (timer) clearTimeout(timer); return out; });
+}
+function gateFail(res) {
+  if (!res || res.status === 0) return "连不上服务器。检查一下网络，或者先离线进入。";
+  var code = res.data && res.data.error;
+  var map = {
+    invalid_credentials:"用户名或密码不对，再试一次。",
+    username_taken:"这个用户名已经有人用了，换一个。",
+    too_many_attempts:"试错太多次了，先等 5 分钟再试。",
+    too_many_requests:"请求太频繁了，等一会儿再试。",
+    payload_too_large:"填写的内容太长了。",
+    invalid_input:"填写内容有格式问题，请检查后重试。",
+    database_unavailable:"服务暂时不可用，请稍后再试。",
+    service_not_configured:"后台还没配置管理员账号，请稍后再试。"
+  };
+  if (code && map[code]) return map[code];
+  return res.status >= 500 ? "服务暂时不可用，请稍后再试。" : "没成功，请稍后再试。";
+}
+
+// 页面打开：有保存的令牌就先按它显示，再向服务端确认这个令牌还认不认。
+function authInit() {
+  if (API) {
+    var a = savedAuth();
+    if (a) {
+      S.auth = { ready:true, token:a.token, kind:a.kind || "", username:a.username || "", label:a.label || "", expires_at:a.expires_at };
       render();
-    }, function () {});
-  }, function () {});
-}
-function authSubmit(kind) {
-  if (S.authBusy) return;
-  var d = S.authDraft;
-  S.authBusy = true; S.authMsg = null; render();
-  var body = kind === "register"
-    ? { username:d.username, password:d.password, role_label:d.role_label }
-    : { username:d.username, password:d.password };
-  api(kind === "register" ? "/api/register" : "/api/login", body).then(function (res) {
-    S.authBusy = false;
-    if ((res.status === 200 || res.status === 201) && res.data && res.data.user) {
-      S.auth.ready = true;
-      S.auth.user = res.data.user; S.auth.guest = false;
-      S.authDraft = { username:"", password:"", role_label:"" };
-      authSay(res.data.user.username + "，你好。你的每次进入都会记在这个账号名下。", false);
-    } else authSay(authFail(res.data));
-    render();
-  }, function () {
-    S.authBusy = false;
-    authSay("没连上服务端，这次操作没有完成。情绪记录仍然保存在这台设备上。");
-    render();
-  });
-}
-function authLogout() {
-  if (S.authBusy) return;
-  S.authBusy = true; S.authMsg = null; render();
-  api("/api/logout", {}).then(function (res) {
-    S.authBusy = false;
-    if (res.status === 200) {
-      S.auth.user = null; S.auth.guest = false;
-      authSay("已退出。这台设备仍可作为游客继续使用。", false);
-      render();
-      // 退出后重新拿一个游客凭据，否则页面会停在「什么身份都没有」的状态。
-      api("/api/guest", {}).then(function (g) {
-        if (g.status === 201) S.auth.guest = true;
-        render();
-      }, function () {});
+      apiCall("/api/session", "GET", undefined, a.token).then(function (res) {
+        if (res.status === 200 && res.data && res.data.ok) {
+          S.auth.kind = res.data.kind || S.auth.kind;
+          S.auth.username = S.auth.kind === "guest" ? "" : (res.data.username || S.auth.username || "");
+          S.auth.expires_at = res.data.expires_at || S.auth.expires_at;
+          render();
+        } else if (res.status === 401) {
+          clearAuth(); S.gate.msg = "登录已过期，请重新登录。"; render();
+        }
+      });
       return;
     }
-    authSay(authFail(res.data));
-    render();
-  }, function () { S.authBusy = false; authSay("退出请求没有送达，请稍后重试。"); render(); });
+  }
+  S.auth.ready = true;
+  render();
 }
+
+function finishLogin(j) {
+  setAuth(j);
+  S.gate.busy = false; S.gate.msg = null;
+  S.gate.draft = { username:"", password:"", role_label:"" };
+  S.detail = null;
+  S.tab = j.kind === "admin" ? "admin" : "home";
+  render();
+}
+function gateSubmit() {
+  if (S.gate.busy) return;
+  var d = S.gate.draft, mode = S.gate.mode;
+  var username = String(d.username || "").trim(), password = String(d.password || "");
+  if (!USERNAME_RE.test(username)) { S.gate.msg = "用户名要 2–20 位：中文、字母、数字或下划线。"; render(); return; }
+  if (mode === "register" && (password.length < 6 || password.length > 64)) { S.gate.msg = "密码要 6–64 位。"; render(); return; }
+  if (mode === "login" && !password) { S.gate.msg = "请填上密码。"; render(); return; }
+  S.gate.busy = true; S.gate.msg = null; render();
+  var body = mode === "register" ? { username:username, password:password, role_label:d.role_label || "" } : { username:username, password:password };
+  apiCall(mode === "register" ? "/api/auth/register" : "/api/auth/login", "POST", body).then(function (res) {
+    S.gate.busy = false;
+    if (res.status === 200 && res.data && res.data.ok && res.data.token) { finishLogin(res.data); return; }
+    S.gate.msg = gateFail(res);
+    render();
+  });
+}
+function guestEnter() {
+  if (S.gate.busy) return;
+  S.gate.busy = true; S.gate.msg = null; render();
+  apiCall("/api/auth/guest", "POST").then(function (res) {
+    S.gate.busy = false;
+    if (res.status === 200 && res.data && res.data.ok && res.data.token) { finishLogin(res.data); return; }
+    S.gate.msg = gateFail(res);
+    render();
+  });
+}
+function offlineEnter() {
+  try { sessionStorage.setItem(OFFLINE_KEY, "1"); } catch (e) {}
+  S.gate.busy = false; S.gate.msg = null;
+  S.detail = null; S.tab = "home";
+  render();
+}
+function gateBack() {
+  try { sessionStorage.removeItem(OFFLINE_KEY); } catch (e) {}
+  S.gate.msg = null; S.detail = null; S.tab = "home";
+  render();
+}
+function authLogout() {
+  var prev = S.auth.token;
+  clearAuth();
+  S.admin = { loaded:false, busy:false, msg:null, stats:null, feedback:null };
+  S.detail = null; S.tab = "home";
+  render();
+  if (API && prev) apiCall("/api/auth/logout", "POST", undefined, prev);
+}
+
 function fmtTime(iso) {
   var t = Date.parse(iso);
   if (!isFinite(t)) return "—";
@@ -769,57 +871,224 @@ function fmtTime(iso) {
   function p(n) { return (n < 10 ? "0" : "") + n; }
   return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
 }
+
+/* ---------- 登录门：游客 / 注册 / 登录（管理员也走这里） ---------- */
+function viewGate() {
+  var g = S.gate, d = g.draft, reg = g.mode === "register";
+  var h = '<div class="gate-wrap fade">';
+  h += '<div class="gate-hero">'
+    + '<svg class="hero-art" viewBox="0 0 480 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'
+    + '<g fill="none" stroke="rgba(245,241,230,.09)" stroke-width="1">'
+    + '<path d="M-30 66c80 0 80 30 160 30s80-46 160-46 80 36 160 36 80-20 90-20"/>'
+    + '<path d="M-30 96c80 0 80 30 160 30s80-46 160-46 80 36 160 36 80-20 90-20"/>'
+    + '<path d="M-30 126c80 0 80 30 160 30s80-46 160-46 80 36 160 36 80-20 90-20"/>'
+    + '</g>'
+    + '<circle cx="376" cy="58" r="25" fill="rgba(233,196,106,.9)"/>'
+    + '<path d="M0 238 L80 166 L140 212 L218 128 L300 208 L372 158 L480 230 L480 300 L0 300 Z" fill="rgba(8,36,31,.45)"/>'
+    + '<path d="M0 264 L66 208 L142 254 L234 184 L320 254 L404 212 L480 258 L480 300 L0 300 Z" fill="rgba(5,26,22,.6)"/>'
+    + '<path d="M118 266 C152 240 128 214 178 204 C228 194 200 168 246 156" fill="none" stroke="#E9C46A" stroke-width="2.4" stroke-dasharray="1 8" stroke-linecap="round"/>'
+    + '</svg>'
+    + '<div class="hero-kicker">Back in Play · 心里韧带</div>'
+    + '<div class="hero-title" style="font-size:27px">受伤之后，<br>心也要重新<br><em>学会起跑</em>。</div>'
+    + '<div class="hero-sub">给受伤运动员的康复心理支持。进来之前先选一种方式，记录只保存在这台设备上。</div>'
+    + '</div>';
+  h += '<div class="gate-body">';
+  h += '<div class="card col" style="gap:8px"><button class="btn" data-act="guest"' + (g.busy ? " disabled" : "") + '>游客进入</button>'
+    + '<span class="mut" style="text-align:center">不用填任何东西，直接开始。记录照样只存在这台设备。</span></div>';
+  h += '<div class="gate-or">或者用账号</div>';
+  h += '<div class="card col" style="gap:10px">';
+  h += '<div class="row" style="gap:6px"><button class="chip' + (!reg ? " on" : "") + '" data-act="gatemode" data-arg="login">账号登录</button><button class="chip' + (reg ? " on" : "") + '" data-act="gatemode" data-arg="register">注册新账号</button></div>';
+  h += '<div class="col" style="gap:4px"><span class="mut">用户名（2–20 位：中文、字母、数字或下划线）</span><input id="guser" class="inp" data-field="gate.username" data-enter="1" value="' + esc(d.username) + '" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" placeholder="别用真名"></div>';
+  h += '<div class="col" style="gap:4px"><span class="mut">密码</span><input id="gpass" class="inp" type="password" data-field="gate.password" data-enter="1" value="' + esc(d.password) + '" autocomplete="' + (reg ? "new-password" : "current-password") + '" maxlength="64" placeholder="' + (reg ? "6–64 位，自己记得住就行" : "输入密码") + '"></div>';
+  if (reg) {
+    h += '<div class="col" style="gap:6px"><span class="mut">你的身份（可选）</span><div class="row" style="flex-wrap:wrap;gap:6px">';
+    ROLE_LABELS.forEach(function (label) { h += '<button class="chip' + (d.role_label === label ? " on" : "") + '" data-act="gaterole" data-arg="' + label + '">' + label + '</button>'; });
+    h += '</div></div>';
+  }
+  h += '<button class="btn" data-act="gosubmit"' + (g.busy ? " disabled" : "") + '>' + (g.busy ? "正在连接…" : (reg ? "注册并进入" : "登录")) + '</button>';
+  h += '<span class="mut">' + (reg ? "不用手机号、邮箱或学校，自己起一个名字就行。账号只用来记人数，不和你的记录挂钩。" : "普通账号和管理员共用这个入口；忘记密码暂时找不回来。") + '</span>';
+  h += '</div>';
+  if (g.msg) h += '<div class="msgbox bad">' + esc(g.msg) + '</div>';
+  h += '<div class="card col" style="gap:4px"><span class="mut">账号只存「用户名 + 加密后的密码」，不收集手机号、邮箱、学校；你的情绪记录、自查答案和对话依旧只在这台设备。</span>'
+    + '<span class="mut">连不上？<button class="linkbtn" data-act="gooffline">先离线进入（只存在这台设备）</button></span></div>';
+  h += '</div></div>';
+  return h;
+}
+
+/* ---------- 用户反馈：5 个 1–5 分 + 最有用板块 + 选填建议；匿名，只有管理员能看到 ---------- */
+function fbMissing() {
+  var miss = 0;
+  FB_ITEMS.forEach(function (it) { if (!it.optional && !S.fb[it.key]) miss++; });
+  return miss;
+}
+function fbEmpty(done) {
+  return { helpful:0, easy:0, reuse:0, clear:0, recommend:0, part:"", suggestion:"", busy:false, done:!!done, msg:null };
+}
+function viewFeedback() {
+  var f = S.fb;
+  var h = '<div class="col fade">';
+  if (f.done) {
+    h += '<div class="card col" style="align-items:center;text-align:center;padding:22px;gap:8px">'
+      + '<span style="color:var(--brand)">' + I(P.chat, 34) + '</span>'
+      + '<div class="h">反馈已提交，谢谢</div>'
+      + '<div class="sub">只有管理员能在后台看到。你的情绪记录不受影响，也都还在这台设备上。</div>'
+      + '<div class="row" style="gap:8px"><button class="btn quiet" data-act="tab" data-arg="home">回到首页</button><button class="btn quiet" data-act="fbagain">再填一份</button></div>'
+      + '</div>';
+    return h + '</div>';
+  }
+  h += '<div class="card col" style="gap:6px"><div class="between"><span class="h">用户反馈</span><span class="fbpill">匿名 · 只有管理员能看到</span></div>'
+    + '<span class="sub">5 个小题，每题点一个 1–5 分。只问这个网站本身，不问你的事。</span></div>';
+  FB_ITEMS.forEach(function (it) {
+    h += '<div class="card fbq"><span class="sub">' + it.q + (it.optional ? ' <span class="mut" style="font-weight:400">（选答）</span>' : '') + '</span><div class="fbs">';
+    for (var v = 1; v <= 5; v++) h += '<button class="' + (f[it.key] === v ? "on" : "") + '" data-act="fbscore" data-arg="' + it.key + ':' + v + '">' + v + '</button>';
+    h += '</div><div class="between"><span class="mut">' + it.low + '</span><span class="mut">' + it.high + '</span></div></div>';
+  });
+  h += '<div class="card fbq"><span class="sub">哪个板块对你最有用？ <span class="mut" style="font-weight:400">（选答）</span></span><div class="row" style="flex-wrap:wrap;gap:6px">';
+  FB_PARTS.forEach(function (p) { h += '<button class="chip' + (f.part === p.k ? " on" : "") + '" data-act="fbpart" data-arg="' + p.k + '">' + p.label + '</button>'; });
+  h += '</div></div>';
+  h += '<div class="card fbq"><span class="sub">你对网站还有什么建议？ <span class="mut" style="font-weight:400">（选填）</span></span>'
+    + '<textarea data-field="fb.suggestion" maxlength="500" rows="3" placeholder="哪里好用、哪里别扭，都可以说">' + esc(f.suggestion) + '</textarea>'
+    + '<span class="mut">别写姓名、学校、手机号，也别写自己或别人的具体经历。</span></div>';
+  if (f.msg) h += '<div class="msgbox bad">' + esc(f.msg) + '</div>';
+  h += '<button class="btn" data-act="fbsubmit"' + (f.busy || !API ? " disabled" : "") + '>' + (f.busy ? "正在提交…" : (API ? "提交反馈" : "当前地址没有连后端，不能提交")) + '</button>';
+  h += '<div class="card col" style="gap:4px"><span class="mut">' + (API ? "提交后会发给后台，只有管理员能看到：分数、选的板块和这段建议；不挂账号，不带姓名、设备或其它记录。" : "这个地址没接后端（本地文件预览）：反馈不会上传。") + '</span>'
+    + '<span class="mut">你的情绪记录、自查答案和对话不会上传，只保存在这台设备。</span></div>';
+  return h + '</div>';
+}
+function fbSubmit() {
+  if (S.fb.busy || !API) return;
+  var miss = fbMissing();
+  if (miss) { S.fb.msg = "还有 " + miss + " 题没选。"; render(); return; }
+  S.fb.busy = true; S.fb.msg = null; render();
+  var f = S.fb;
+  var body = { helpful:f.helpful, easy:f.easy, reuse:f.reuse, clear:f.clear || null, recommend:f.recommend || null, part:f.part || "", suggestion:String(f.suggestion || "").trim().slice(0, 500) };
+  apiCall("/api/feedback", "POST", body).then(function (res) {
+    if (res.status === 200 && res.data && res.data.ok) { S.fb = fbEmpty(true); render(); return; }
+    S.fb.busy = false;
+    S.fb.msg = (res.data && res.data.error === "payload_too_large") ? "建议太长了，请缩短一些再提交。" : (res.status === 0 ? "没提交成功，请检查网络后再点一次。" : "没提交成功，请稍后再点一次。");
+    render();
+  });
+}
+
+/* ---------- 管理后台（页面内）：只有管理员令牌能读，只显示人数与匿名反馈 ---------- */
+function viewAdmin() {
+  if (!API) return '<div class="col fade"><div class="card col" style="gap:6px"><span class="h">管理后台</span><span class="sub">这个地址没连后端（本地文件预览），看不到后台。请用线上地址打开。</span></div></div>';
+  if (S.auth.kind !== "admin") {
+    return '<div class="col fade"><div class="card col" style="gap:6px"><span class="h">管理后台</span><span class="sub">只有管理员能看到这个页面。用管理员的账号密码在登录页登录后，会自动进入后台。</span></div></div>';
+  }
+  var a = S.admin;
+  var h = '<div class="col fade">';
+  h += '<div class="card col" style="gap:4px"><div class="between"><span class="sub" style="font-weight:700;color:var(--ink)">管理员后台</span><span class="row" style="gap:6px"><span class="fbpill">仅管理员可见</span><button class="chip" data-act="logout">退出登录</button></span></div>'
+    + '<span class="mut">已登录：' + esc(S.auth.username || "管理员") + ' · 只显示人数和匿名反馈</span></div>';
+  if (!a.loaded && !a.busy && !a.msg) setTimeout(adminLoad, 0);
+  if (a.msg && !a.busy) {
+    h += '<div class="msgbox bad">' + esc(a.msg) + '</div><button class="btn" data-act="adminrefresh">重试</button>';
+    return h + '</div>';
+  }
+  if (!a.loaded) { h += '<div class="card"><span class="sub">正在读取人数和反馈…</span></div>'; return h + '</div>'; }
+  var st = a.stats || {}, fb = a.feedback || {};
+  var v = st.visits || {}, l = st.logins || {}, u = st.users || {}, ff = st.feedback || {};
+  function admStat(n, label, sub) { return '<div class="adm-stat"><b>' + (typeof n === "number" ? n : "–") + '</b><span>' + label + '</span><i>' + sub + '</i></div>'; }
+  h += '<div class="adm-stats">'
+    + admStat(v.today, "今天打开页面", "累计 " + (typeof v.total === "number" ? v.total : "–") + " 次")
+    + admStat(l.today, "今天进入（游客+账号）", "累计游客 " + (typeof l.guest_total === "number" ? l.guest_total : "–") + " · 账号 " + (typeof l.account_total === "number" ? l.account_total : "–"))
+    + admStat(u.today, "今天新注册", "累计账号 " + (typeof u.total === "number" ? u.total : "–") + " 个")
+    + admStat(ff.total, "用户反馈", "匿名提交，不挂账号")
+    + '</div>';
+  var items = Array.isArray(fb.items) ? fb.items : [];
+  var total = typeof fb.total === "number" ? fb.total : items.length;
+  function avg(k) {
+    var xs = items.map(function (x) { return x[k]; }).filter(function (x) { return typeof x === "number" && x >= 1 && x <= 5; });
+    if (!xs.length) return "–";
+    return (xs.reduce(function (p, c) { return p + c; }, 0) / xs.length).toFixed(1);
+  }
+  function fbTag(label, val) { return typeof val === "number" ? '<span class="fbpill">' + label + ' ' + val + '</span>' : ""; }
+  h += '<div class="card col" style="gap:8px"><div class="between"><span class="sub" style="font-weight:700;color:var(--ink)">用户反馈 · 均分</span><span class="mut">共 ' + total + ' 条</span></div>'
+    + '<div class="stats">'
+    + '<div class="stat"><b>' + avg("helpful") + '</b><span>有帮助</span></div>'
+    + '<div class="stat"><b>' + avg("easy") + '</b><span>方便</span></div>'
+    + '<div class="stat"><b>' + avg("reuse") + '</b><span>愿意再用</span></div>'
+    + '<div class="stat"><b>' + avg("recommend") + '</b><span>愿意推荐</span></div>'
+    + '</div>'
+    + '<span class="mut">1–5 分，均分按最近 ' + items.length + ' 条算（最新在前）' + (total > items.length ? '；总数多于 200 时这里只拉最近 200 条' : '') + '。</span></div>';
+  h += '<div class="card col" style="gap:10px"><div class="between"><span class="sub" style="font-weight:700;color:var(--ink)">反馈列表</span><span class="mut">' + items.length + ' / ' + total + ' 条 · 最新在前</span></div>';
+  if (!items.length) h += '<span class="mut">还没有人提交反馈。用户从首页底部「用户反馈」或登录后提交，就会出现在这里。</span>';
+  items.forEach(function (x) {
+    var part = FB_PARTS.filter(function (p) { return p.k === x.part; })[0];
+    var note = String(x.suggestion == null ? "" : x.suggestion).trim();
+    h += '<div class="fbrow"><div class="between"><span class="mut">' + fmtTime(x.created_at) + '</span><span class="mut">' + (part ? "最有用：" + part.label : "") + '</span></div>'
+      + '<div class="row" style="flex-wrap:wrap;gap:4px">'
+      + fbTag("有帮助", x.helpful) + fbTag("方便", x.easy) + fbTag("愿意再用", x.reuse) + fbTag("看得懂", x.clear) + fbTag("愿意推荐", x.recommend)
+      + '</div>'
+      + '<div class="sub" style="color:' + (note ? "var(--ink)" : "var(--mut)") + ';white-space:pre-wrap;word-break:break-word">' + (note ? esc(note) : "（没写建议）") + '</div></div>';
+  });
+  h += '</div>';
+  h += '<div class="row" style="gap:8px"><button class="btn quiet" style="flex:1" data-act="adminrefresh"' + (a.busy ? " disabled" : "") + '>' + (a.busy ? "正在刷新…" : "刷新数据") + '</button><a class="btn quiet" style="flex:1;text-align:center;text-decoration:none" href="./admin.html">电脑端完整后台</a></div>';
+  h += '<div class="card col" style="gap:4px"><span class="mut">后台只显示人数和匿名反馈：没有用户名列表，也看不出哪条反馈是谁提交的。情绪记录、自查答案和对话内容不会上传，所以这里看不到。</span>'
+    + '<span class="mut">统计时间 ' + fmtTime(st.generated_at) + ' · 访问记录保留约 90 天 · 登录状态 12 小时有效</span></div>';
+  return h + '</div>';
+}
+function adminLoad() {
+  if (S.auth.kind !== "admin" || !API || S.admin.busy) return;
+  S.admin.busy = true;
+  render();
+  var tok = S.auth.token;
+  Promise.all([apiCall("/api/admin/stats", "GET", undefined, tok), apiCall("/api/admin/feedback", "GET", undefined, tok)]).then(function (rs) {
+    var s = rs[0], f = rs[1];
+    S.admin.busy = false;
+    if (s.status === 401 || f.status === 401) {
+      clearAuth();
+      S.admin = { loaded:false, busy:false, msg:null, stats:null, feedback:null };
+      S.gate.msg = "登录已过期，请重新登录。"; S.detail = null; S.tab = "home";
+      render(); return;
+    }
+    if (s.status === 200 && s.data && s.data.ok && f.status === 200 && f.data && f.data.ok) {
+      S.admin = { loaded:true, busy:false, msg:null, stats:s.data, feedback:f.data };
+    } else {
+      S.admin.msg = (s.status === 0 || f.status === 0) ? "连不上服务器，请检查网络后再试。" : "没读到后台数据，请稍后再试。";
+    }
+    render();
+  });
+}
+
 function accountCard() {
-  var u = S.auth.user;
+  var a = S.auth;
   var h = '<div class="card col" style="gap:8px">';
-  h += '<div class="between"><span class="sub" style="font-weight:700">' + (u ? "已登录：" + esc(u.username) : (S.auth.guest ? "游客访问中" : "账号与访问")) + "</span>";
-  h += '<button class="chip" data-act="tab" data-arg="account">' + (u ? "账号详情" : "登录 / 注册") + "</button></div>";
-  if (!S.auth.ready) h += '<span class="mut">当前预览环境没有连上账号服务，全部功能仍可正常使用。</span>';
-  else if (u) h += '<span class="mut">身份：' + esc(u.role_label) + " · 累计进入 " + (u.login_count || 0) + " 次 · 最近 " + fmtTime(u.last_login_at) + "</span>";
-  else h += '<span class="mut">不用填任何东西，现在就能用。注册后可以把自己的进入记录归到账号名下；情绪记录仍然只保存在这台设备。</span>';
+  var who = a.kind === "admin" ? "管理员已登录：" + a.username : a.kind === "account" ? "已登录：" + a.username : a.kind === "guest" ? "游客访问中" : (offlineOn() ? "离线使用中" : "本地使用中");
+  h += '<div class="between"><span class="sub" style="font-weight:700">' + esc(who) + '</span>';
+  if (a.kind === "admin") h += '<button class="chip" data-act="tab" data-arg="admin">管理后台</button>';
+  else h += '<button class="chip" data-act="tab" data-arg="account">' + (a.kind === "guest" ? "登录 / 注册" : "账号详情") + '</button>';
+  h += '</div>';
+  if (a.kind === "admin") h += '<span class="mut">只有管理员能看到后台的匿名反馈与人数统计。</span>';
+  else if (a.kind === "account") h += '<span class="mut">' + (a.label ? "身份：" + esc(a.label) + " · " : "") + '账号只用来记人数，不和你的情绪记录挂钩。</span>';
+  else if (a.kind === "guest") h += '<span class="mut">不用填任何东西就能用。注册后可以把进入记录归到账号名下；情绪记录仍然只保存在这台设备。</span>';
+  else h += '<span class="mut">当前地址没有连上后端，功能都能用；情绪记录只存在这台设备。</span>';
   return h + "</div>";
 }
 function viewAccount() {
-  var u = S.auth.user, d = S.authDraft, mode = S.authMode;
+  var a = S.auth;
   var h = '<div class="col fade">';
-  h += '<div class="card col" style="gap:6px">' + (u
-    ? '<div class="between"><span class="h">' + esc(u.username) + '</span><span class="chip on" style="cursor:default">' + esc(u.role_label) + "</span></div>"
-      + '<span class="mut">账号类型：' + (u.role === "admin" ? "管理员" : "普通用户") + "</span>"
-      + '<span class="mut">注册时间：' + fmtTime(u.created_at) + "</span>"
-      + '<span class="mut">最近进入：' + fmtTime(u.last_login_at) + " · 累计 " + (u.login_count || 0) + " 次</span>"
-    : '<span class="h">' + (S.auth.guest ? "游客访问中" : "未登录") + "</span>"
-      + '<span class="mut">' + (S.auth.ready ? "游客状态下所有功能都可用。注册只是把你的进入记录归到一个账号名下。" : "当前预览环境没有连上账号服务，功能不受影响。") + "</span>")
-    + "</div>";
-  if (u) {
-    h += '<button class="btn quiet" data-act="logout"' + (S.authBusy ? " disabled" : "") + ">" + (S.authBusy ? "正在处理…" : "退出登录") + "</button>";
-  } else if (S.auth.ready) {
-    h += '<div class="card col" style="gap:9px">';
-    h += '<div class="row" style="gap:6px"><button class="chip' + (mode === "login" ? " on" : "") + '" data-act="authmode" data-arg="login">登录</button>'
-      + '<button class="chip' + (mode === "register" ? " on" : "") + '" data-act="authmode" data-arg="register">注册新账号</button></div>';
-    h += '<div class="col" style="gap:4px"><span class="mut">用户名（3–32 位字母、数字、_ 或 -）</span>'
-      + '<input id="authuser" data-field="auth.username" data-enter="' + mode + '" value="' + esc(d.username) + '" autocomplete="username" maxlength="40" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;font-size:13px;background:#FAF8F3;color:var(--ink)"></div>';
-    h += '<div class="col" style="gap:4px"><span class="mut">密码（至少 10 个字符）</span>'
-      + '<input id="authpass" type="password" data-field="auth.password" data-enter="' + mode + '" value="' + esc(d.password) + '" autocomplete="' + (mode === "login" ? "current-password" : "new-password") + '" maxlength="64" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;font-size:13px;background:#FAF8F3;color:var(--ink)"></div>';
-    if (mode === "register") {
-      var labels = ["家长","老师","教练","其它"];
-      h += '<div class="col" style="gap:6px"><span class="mut">你的身份（可选）</span><div class="row" style="flex-wrap:wrap;gap:6px">';
-      labels.forEach(function (label) {
-        h += '<button class="chip' + (d.role_label === label ? " on" : "") + '" data-act="authrole" data-arg="' + label + '">' + label + "</button>";
-      });
-      h += "</div></div>";
-    }
-    h += '<button class="btn" data-act="authsubmit" data-arg="' + mode + '"' + (S.authBusy ? " disabled" : "") + ">"
-      + (S.authBusy ? "正在处理…" : (mode === "login" ? "进入" : "创建账号并进入")) + "</button>";
-    if (mode === "register") h += '<span class="mut">密码只用于校验你的身份：服务端保存的是加盐派生结果，任何人都读不回明文。</span>';
-    h += "</div>";
+  if (a.kind === "admin") {
+    h += '<div class="card col" style="gap:6px"><div class="between"><span class="h">' + esc(a.username || "管理员") + '</span><span class="fbpill">管理员</span></div>'
+      + '<span class="mut">登录有效期到 ' + fmtTime(a.expires_at) + '（12 小时）；到期后在登录页重新输入管理员账号密码即可。</span></div>';
+    h += '<button class="btn" data-act="tab" data-arg="admin">进入管理后台</button>';
+    h += '<a class="btn quiet" style="text-align:center;text-decoration:none" href="./admin.html">在电脑上打开完整后台（admin.html）</a>';
+    h += '<button class="btn quiet" data-act="logout">退出登录</button>';
+  } else if (a.kind === "account" || a.kind === "guest") {
+    h += '<div class="card col" style="gap:6px"><div class="between"><span class="h">' + (a.kind === "account" ? esc(a.username) : "游客访问中") + '</span><span class="chip on" style="cursor:default">' + (a.kind === "account" ? esc(a.label || "已注册") : "游客") + '</span></div>'
+      + '<span class="mut">' + (a.kind === "account" ? "账号只用来在进入时认一个身份、记一个人数，不和你的记录挂钩。" : "没注册账号，记录只在这台设备；后台只把这次进入计为一个数。") + '</span>'
+      + '<span class="mut">当前身份在 ' + fmtTime(a.expires_at) + ' 前有效。</span></div>';
+    h += '<button class="btn quiet" data-act="logout">' + (a.kind === "guest" ? "退出游客身份 / 换个账号登录" : "退出登录") + '</button>';
   } else {
-    h += '<div class="card col"><span class="sub">账号服务当前不可用（本地文件预览或未部署后端）。网页版部署后即可注册、登录并记录访问。</span></div>';
+    h += '<div class="card col" style="gap:6px"><span class="h">' + (offlineOn() ? "离线进入" : "本地使用中") + '</span>'
+      + '<span class="mut">' + (offlineOn() ? "这次没登录、没连上后端；记录只在这台设备。" : "当前地址没有连上后端（本地文件预览），账号与反馈功能不可用。") + '</span></div>';
+    if (offlineOn()) h += '<button class="btn quiet" data-act="gateback">回到登录页</button>';
   }
-  if (S.authMsg) h += '<div class="card col" style="border-color:' + (S.authMsg.bad ? "var(--danger)" : "var(--brand)") + ';background:' + (S.authMsg.bad ? "var(--danger-bg)" : "var(--brand-soft)") + '"><span class="sub" style="color:' + (S.authMsg.bad ? "var(--danger)" : "var(--brand-deep)") + '">' + esc(S.authMsg.text) + "</span></div>";
-  h += '<div class="card col" style="gap:6px"><span class="sub" style="font-weight:700">这个账号会记录什么</span>'
-    + lis(["进入时间、用户名（或游客凭据）、大致网络地址段与设备类型","管理员页面可以按天看到进入次数与账号列表","情绪记录、自查结果和对话内容不会上传，只保存在你打开的这个浏览器里"], "var(--brand)")
-    + "</div>";
-  return h + "</div>";
+  h += '<div class="card row" style="gap:10px"><span style="color:var(--brand)">' + I(P.chat) + '</span><div class="col" style="gap:2px;flex:1"><span class="sub" style="font-weight:700;color:var(--ink)">用户反馈</span><span class="mut">5 个小题 · 匿名 · 只有管理员能看到</span></div><button class="chip" data-act="tab" data-arg="feedback">去填写</button></div>';
+  h += '<div class="card col" style="gap:6px"><span class="sub" style="font-weight:700;color:var(--ink)">数据与隐私</span>'
+    + lis(["账号只存用户名和加盐加密后的密码；后台只看得到人数数字，看不到用户名列表", "用户反馈匿名提交：5 个分数、最有用板块和选填建议，不挂账号，只有管理员能看到", "情绪记录、自查答案和对话内容不会上传，只保存在你打开的这个浏览器里"], "var(--brand)")
+    + '</div>';
+  return h + '</div>';
 }
 document.addEventListener("click", function (e) {
   var el = e.target.closest ? e.target.closest("[data-act]") : null;
@@ -845,11 +1114,23 @@ document.addEventListener("click", function (e) {
   else if (act === "story") { S.detail = { kind:"story", id:arg }; render(); }
   else if (act === "video") { S.detail = { kind:"video", id:arg }; render(); }
   else if (act === "article") { S.detail = { kind:"article", id:arg }; render(); }
-  else if (act === "back") { S.detail = null; render(); }
-  else if (act === "authmode") { S.authMode = arg; S.authMsg = null; render(); }
-  else if (act === "authrole") { S.authDraft.role_label = S.authDraft.role_label === arg ? "" : arg; render(); }
-  else if (act === "authsubmit") authSubmit(arg);
+  else if (act === "back") {
+    if (S.detail) S.detail = null;
+    else if (S.tab === "account" || S.tab === "feedback" || S.tab === "admin") S.tab = "home";
+    render();
+  }
+  else if (act === "gatemode") { if (!S.gate.busy) { S.gate.mode = arg; S.gate.msg = null; render(); } }
+  else if (act === "gaterole") { S.gate.draft.role_label = S.gate.draft.role_label === arg ? "" : arg; render(); }
+  else if (act === "gosubmit") gateSubmit();
+  else if (act === "guest") guestEnter();
+  else if (act === "gooffline") offlineEnter();
   else if (act === "logout") authLogout();
+  else if (act === "gateback") gateBack();
+  else if (act === "fbscore") { var sp = String(arg).split(":"); S.fb[sp[0]] = +sp[1]; S.fb.msg = null; render(); }
+  else if (act === "fbpart") { S.fb.part = S.fb.part === arg ? "" : arg; render(); }
+  else if (act === "fbsubmit") fbSubmit();
+  else if (act === "fbagain") { S.fb = fbEmpty(false); render(); }
+  else if (act === "adminrefresh") { S.admin.msg = null; adminLoad(); }
   else if (act === "chip") chatSend(arg);
   else if (act === "send") chatSend(S.chatDraft);
   else if (act === "save") {
@@ -863,7 +1144,8 @@ document.addEventListener("click", function (e) {
 document.addEventListener("input", function (e) {
   var el = e.target, f = el.getAttribute && el.getAttribute("data-field");
   if (!f) return;
-  if (f.indexOf("auth.") === 0) { S.authDraft[f.slice(5)] = el.value; return; }
+  if (f.indexOf("gate.") === 0) { S.gate.draft[f.slice(5)] = el.value; return; }
+  if (f === "fb.suggestion") { S.fb.suggestion = el.value; return; }
   if (f === "chatdraft") { S.chatDraft = el.value; return; }
   if (f === "note") { S.note = el.value; S.saved = false; return; }
   S[f] = +el.value; S.saved = false;
@@ -874,10 +1156,10 @@ document.addEventListener("keydown", function (e) {
   if (e.key !== "Enter" || !e.target || !e.target.getAttribute) return;
   if (e.target.id === "chatin") { e.preventDefault(); chatSend(S.chatDraft); return; }
   var enter = e.target.getAttribute("data-enter");
-  if (enter) { e.preventDefault(); authSubmit(enter); }
+  if (enter) { e.preventDefault(); if (e.target.id === "guser") { var gp = document.getElementById("gpass"); if (gp) gp.focus(); return; } gateSubmit(); }
 });
-render();
-authBoot();
+authInit();
+if (API) apiCall("/api/visit", "POST");
 </script>
 </body>
 </html>
