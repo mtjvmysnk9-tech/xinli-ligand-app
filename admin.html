@@ -68,10 +68,10 @@ input:focus{outline:2px solid rgba(47,158,143,.35);outline-offset:-1px}
 /* 管理后台：管理员登录 → 人数统计（只有数字）+ 用户反馈列表 + CSV 导出。
    令牌只存在 sessionStorage（关掉标签页就没了），账号密码只存在服务器那边，这里不存。 */
 var API = (function () {
-  var host = (location.hostname || "").toLowerCase();
-  if (host === "localhost" || host === "127.0.0.1" || host === "[::1]" || host === "::1") return "/functions/v1/app";
-  if (host === "mtjvmysnk9-tech.github.io" || /(^|\.)qoder\.zone$/.test(host)) return "https://fqbkcxyojogknhbashng.supabase.co/functions/v1/xinli";
-  return "";
+  var host = (location.hostname || "").toLowerCase(), proto = location.protocol || "";
+  if (proto !== "http:" && proto !== "https:") return "";
+  if (host === "localhost" || host === "127.0.0.1" || host === "[::1]" || host === "::1" || /^192\.168\./.test(host) || /^10\./.test(host) || /^172\.(1[6-9]|2\d|3[01])\./.test(host)) return "/functions/v1/app";
+  return "https://fqbkcxyojogknhbashng.supabase.co/functions/v1/xinli";
 })();
 var KEY = "xinli.admin.token", KEY_EXP = "xinli.admin.exp";
 var LIVE_ADMIN = "https://mtjvmysnk9-tech.github.io/xinli-ligand-app/admin.html";

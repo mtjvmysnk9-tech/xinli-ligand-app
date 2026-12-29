@@ -710,10 +710,10 @@ function chatSend(text) {
 }
 /* ===== 账号与访问：游客 / 注册 / 登录（管理员共用登录入口），接口在 Supabase（函数名 xinli） ===== */
 var API = (function () {
-  var host = (location.hostname || "").toLowerCase();
-  if (host === "localhost" || host === "127.0.0.1" || host === "[::1]" || host === "::1") return "/functions/v1/app";
-  if (host === "mtjvmysnk9-tech.github.io" || /(^|\.)qoder\.zone$/.test(host)) return "https://fqbkcxyojogknhbashng.supabase.co/functions/v1/xinli";
-  return "";
+  var host = (location.hostname || "").toLowerCase(), proto = location.protocol || "";
+  if (proto !== "http:" && proto !== "https:") return "";
+  if (host === "localhost" || host === "127.0.0.1" || host === "[::1]" || host === "::1" || /^192\.168\./.test(host) || /^10\./.test(host) || /^172\.(1[6-9]|2\d|3[01])\./.test(host)) return "/functions/v1/app";
+  return "https://fqbkcxyojogknhbashng.supabase.co/functions/v1/xinli";
 })();
 var ROLE_LABELS = ["家长","老师","教练","其它"];
 var USERNAME_RE = /^[A-Za-z0-9_\u4e00-\u9fa5]{2,20}$/;
