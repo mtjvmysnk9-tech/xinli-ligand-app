@@ -165,6 +165,74 @@ details.refs .ref{font-size:11px;line-height:1.7;color:var(--sub);word-break:bre
 .factor{display:flex;gap:8px;font-size:12.5px;line-height:1.7;color:var(--sub)}
 .factor b{flex:0 0 48px;color:var(--brand-deep);font-weight:800}
 a.btn{display:block}
+.home-intro{margin-top:-24px}
+/* ===== 桌面端自适应：窗口 ≥960px 时从 480px 手机单列展开为宽屏布局（手机端不变） ===== */
+@media (min-width:960px){
+  #app{max-width:1160px}
+  main{padding:18px 26px 24px;gap:14px}
+  .nav{flex-basis:56px}
+  .nav h1{font-size:18px}
+  .nav .back{left:10px;top:12px}
+  .tabbar{justify-content:center;gap:8px;padding:8px 14px 10px}
+  .tabbar button{flex:0 1 148px;flex-direction:row;gap:7px;font-size:12.5px;padding:9px 6px}
+  .tabbar button svg{width:18px;height:18px}
+  .para{font-size:13.5px}
+  .sub{font-size:12.5px}
+  .mut{font-size:11.5px}
+  /* 登录门：左英雄 / 右表单 */
+  .gate-wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:1fr;margin:-18px -26px 0}
+  .gate-hero{border-radius:0 34px 34px 0;display:flex;flex-direction:column;justify-content:center;padding:48px 46px}
+  .gate-hero .hero-title{font-size:34px !important}
+  .gate-hero .hero-sub{max-width:430px;font-size:14px;line-height:1.9}
+  .gate-body{margin:0;justify-content:center;padding:34px 40px;gap:14px}
+  /* 首页 */
+  .view-home{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:16px 20px;align-items:start}
+  .view-home>.hero{grid-column:1/-1;grid-row:1;margin:-18px -26px 0;padding:36px 46px 56px;border-radius:0 0 34px 34px}
+  .view-home>.hero .hero-title{font-size:40px;margin:16px 0 12px}
+  .view-home>.hero .hero-q{font-size:18px;max-width:560px}
+  .view-home>.hero .hero-art{height:84%}
+  .view-home>.home-intro{grid-column:1;grid-row:2;margin-top:-30px;padding:16px 20px}
+  .view-home>.quote-hero{grid-column:2;grid-row:2;margin-top:-30px;display:flex;flex-direction:column;justify-content:center;padding:22px 24px}
+  .view-home>.quote-hero .qt{font-size:17px}
+  .view-home>.home-paths{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+  .view-home>.home-paths>.col{grid-column:1/-1}
+  .view-home>.trail{grid-column:1;grid-row:4 / span 2}
+  .view-home>.home-support{grid-column:2;grid-row:4}
+  .view-home>.home-about{grid-column:2;grid-row:5}
+  .view-home>.refs{grid-column:1;grid-row:6}
+  .view-home>.home-account{grid-column:2;grid-row:6}
+  .view-home>.foot{grid-column:1/-1;grid-row:7}
+  /* 心理自评：左说明 / 右题目与按钮 */
+  .view-check:not(.is-done){display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:14px 20px;align-items:start}
+  .view-check:not(.is-done)>.col:first-child{grid-column:1/-1}
+  .view-check:not(.is-done)>.check-c1{grid-column:1;grid-row:2}
+  .view-check:not(.is-done)>.check-c2{grid-column:1;grid-row:3}
+  .view-check:not(.is-done)>.check-qs{grid-column:2;grid-row:2 / span 2}
+  .view-check:not(.is-done)>.check-actions{grid-column:2;grid-row:4}
+  .view-check.is-done{max-width:780px;margin:0 auto;width:100%}
+  /* 科普 / 故事 / 记录 */
+  .view-science{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;align-items:start}
+  .view-science>.col:first-child,.view-science>.para{grid-column:1/-1}
+  .view-stories{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px 20px;align-items:start}
+  .view-stories>.col:first-child{grid-column:1/-1}
+  .view-stories>.story-intro{grid-column:1}
+  .view-stories>.storybtn{grid-column:2}
+  .view-journal{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:14px 20px;align-items:start}
+  .view-journal>.col:first-child{grid-column:1/-1}
+  .view-journal>.row{grid-column:1;grid-row:2}
+  .view-journal>.journal-form{grid-column:1;grid-row:3}
+  .view-journal>.journal-list{grid-column:2;grid-row:2 / span 2}
+  /* 支持：左对话 / 右求助资源 */
+  .view-support{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px 22px;align-items:start}
+  .view-support>.chat-pane{grid-column:1;grid-row:1}
+  .view-support>#helpbox{grid-column:2;grid-row:1}
+  .view-support .chatq{flex-wrap:wrap;overflow-x:visible;padding-bottom:0}
+  /* 详情 / 反馈 / 账号 / 后台：单列居中，控制行宽 */
+  .view-detail{max-width:800px;margin:0 auto;width:100%}
+  .view-detail .vidwrap{max-width:420px;margin:0 auto}
+  .view-feedback,.view-account{max-width:760px;margin:0 auto;width:100%}
+  .view-admin{max-width:960px;margin:0 auto;width:100%}
+}
 </style>
 </head>
 <body>
@@ -382,7 +450,7 @@ function secHead(kick, title) {
   return '<div class="col" style="gap:3px;padding:2px 4px 0"><span class="sec-kicker">' + kick + '</span><div class="sec-title">' + title + '</div></div>';
 }
 function viewHome() {
-  var h = '<div class="col fade">';
+  var h = '<div class="col fade view-home">';
   h += '<div class="hero">'
     + '<svg class="hero-art" viewBox="0 0 480 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'
     + '<g fill="none" stroke="rgba(245,241,230,.09)" stroke-width="1">'
@@ -399,13 +467,13 @@ function viewHome() {
     + '<div class="hero-title">看见青少年运动损伤后的<br><em>隐形心理疤痕</em></div>'
     + '<div class="hero-q">当身体逐渐康复，你是否也已经准备好重新开始？</div>'
     + '</div>';
-  h += '<div class="card col" style="gap:8px;margin-top:-24px;position:relative;z-index:2">'
+  h += '<div class="card col home-intro" style="gap:8px;position:relative;z-index:2">'
     + '<div class="para">运动损伤后的康复，通常伴随着伤口愈合、肌肉力量恢复及运动能力的逐步重建。然而，心理上的变化却容易被忽视。</div>'
     + '<div class="para">害怕再次受伤、对身体失去信任、因错过比赛而失落，或是面对熟悉的运动动作时下意识地犹豫……这些都是运动损伤后可能出现的心理体验。</div>'
     + '<div class="para">在这里，你可以了解伤后的心理变化，聆听同龄人的真实经历，记录自己的感受，也可以学习如何理解正在经历康复的朋友。</div>'
     + '</div>';
   h += '<div class="quote-hero"><span class="qmark">&rdquo;</span><div class="qt">身体的恢复，不等于内心已经准备好重新开始。</div></div>';
-  h += '<div class="col" style="gap:8px">';
+  h += '<div class="col home-paths" style="gap:8px">';
   h += secHead("Choose Your Way", "选择你的体验方式");
   h += '<button class="pathbtn" data-act="path" data-arg="injured">'
     + '<span class="ph"><span style="color:var(--brand)">' + I(P.check, 20) + '</span><b>我有运动损伤经历</b></span>'
@@ -435,11 +503,11 @@ function viewHome() {
     h += '<button class="trail-stop ' + (i % 2 ? "right" : "left") + '" data-act="tab" data-arg="' + m.tab + '">' + (i % 2 ? label + node : node + label) + '</button>';
   });
   h += '</div></div>';
-  h += '<button class="card row" style="gap:10px;text-align:left;cursor:pointer;width:100%" data-act="tab" data-arg="support">'
+  h += '<button class="card row home-support" style="gap:10px;text-align:left;cursor:pointer;width:100%" data-act="tab" data-arg="support">'
     + '<span style="color:var(--brand)">' + I(P.shield, 22) + '</span>'
     + '<span class="col" style="gap:2px;flex:1;min-width:0"><span class="sub" style="font-weight:700;color:var(--ink)">说说心里话 · 求助资源</span><span class="mut" style="font-size:11px;line-height:1.5">和 AI 聊聊最近的感受，或查看学校、医院与专业求助渠道</span></span>'
     + '<span class="mut">' + I(P.chev, 16) + '</span></button>';
-  h += '<div class="card col" style="gap:8px"><div class="h">关于心理韧带</div>'
+  h += '<div class="card col home-about" style="gap:8px"><div class="h">关于心理韧带</div>'
     + '<div class="para">「心理韧带」是一个关注青少年运动损伤心理康复的学生创新行动项目。</div>'
     + '<div class="para">项目源于团队成员自身的运动损伤经历，以及对身边同龄人康复体验的观察。通过文献研究、真实访谈与互动网站设计，希望更多人能够认识运动损伤背后的心理变化，理解康复过程中容易被忽视的情感需求。</div>'
     + '<div class="sub" style="font-weight:700;color:var(--brand-deep);line-height:1.7">让看不见的心理康复，被更多人看见、理解和重视。</div>'
@@ -456,7 +524,7 @@ function viewHome() {
   return h + '</div>';
 }
 function viewCheck() {
-  var h = '<div class="col fade">';
+  var h = '<div class="col fade view-check' + (S.checkDone ? " is-done" : "") + '">';
   h += secHead("01 · 心理自评", "我准备好了吗？");
   if (S.checkDone) {
     var sum = S.answers.reduce(function (a, b) { return a + b; }, 0);
@@ -481,11 +549,11 @@ function viewCheck() {
     h += '<div class="mut" style="padding:0 4px;line-height:1.7">本自评仅供自我了解和心理健康科普参考。中文版量表尚未在普通中学生群体中得到充分验证，结果不作为心理诊断、伤情判断或重返运动的依据。</div>';
     return h + '</div>';
   }
-  h += '<div class="card col" style="gap:8px"><div class="h" style="font-size:14.5px">什么是恐惧回避？</div>'
+  h += '<div class="card col check-c1" style="gap:8px"><div class="h" style="font-size:14.5px">什么是恐惧回避？</div>'
     + '<div class="para">经历运动损伤后，有些人会因为害怕疼痛、担心再次受伤，或是对自己的身体能力缺乏信心，而主动或下意识地回避某些运动行为。这种现象与心理学中的恐惧回避（Fear Avoidance）有关。</div>'
     + '<div class="para">研究发现，运动损伤后的恐惧回避程度与重返运动的心理准备水平存在负相关关系（Juggath & Naidoo, 2024）。</div>'
     + '</div>';
-  h += '<div class="card col" style="gap:8px"><div class="h" style="font-size:14.5px">关于本次自评</div>'
+  h += '<div class="card col check-c2" style="gap:8px"><div class="h" style="font-size:14.5px">关于本次自评</div>'
     + '<div class="para">本次自评采用运动员害怕回避量表（Athlete Fear Avoidance Questionnaire, AFAQ）的简体中文版（Liu et al., 2026），帮助你了解自己在运动损伤后的担忧、恐惧及回避心理。</div>'
     + '<div class="col" style="gap:5px">'
     + '<div class="row" style="gap:8px;align-items:baseline"><span class="mut" style="flex:0 0 56px">题目数量</span><span class="sub" style="color:var(--ink);font-weight:700">10题</span></div>'
@@ -494,7 +562,7 @@ function viewCheck() {
     + '</div>'
     + '<div class="sub" style="line-height:1.75">请根据过去七天内的真实感受作答。所有问题均无对错之分。如果你的运动损伤已经过去较长时间，或相关题目不适用于你，可以跳过本环节。</div>'
     + '</div>';
-  h += '<div class="card col" style="gap:2px"><div class="h" style="font-size:14.5px">自评题目</div>'
+  h += '<div class="card col check-qs" style="gap:2px"><div class="h" style="font-size:14.5px">自评题目</div>'
     + '<div class="mut" style="margin-bottom:4px;line-height:1.6">评分选项：1分 完全没有 · 2分 稍有 · 3分 一般程度 · 4分 很大程度 · 5分 完全同意</div>';
   AFAQ.forEach(function (q, i) {
     h += '<div class="aq-q"><span class="n">' + (i + 1) + '</span><div class="col" style="gap:0;flex:1"><span>' + esc(q) + '</span><div class="aq-opts">';
@@ -504,14 +572,16 @@ function viewCheck() {
     h += '</div></div></div>';
   });
   h += '</div>';
+  h += '<div class="col check-actions">';
   if (S.checkMsg) h += '<div class="msgbox bad">' + esc(S.checkMsg) + '</div>';
   h += '<button class="btn" data-act="qview">查看自评结果</button>';
   h += '<button class="btn quiet" data-act="qskip">跳过自评</button>';
   h += '<div class="mut" style="padding:0 4px;line-height:1.7">本自评仅供自我了解和心理健康科普参考。中文版量表尚未在普通中学生群体中得到充分验证，结果不作为心理诊断、伤情判断或重返运动的依据。</div>';
+  h += '</div>';
   return h + '</div>';
 }
 function viewScience() {
-  var h = '<div class="col fade">';
+  var h = '<div class="col fade view-science">';
   h += secHead("02 · 心理科普", "看不见的康复");
   h += '<div class="para" style="padding:0 4px">运动损伤可能改变一个人的情绪、行为、自我认知，甚至与他人的关系。了解这些变化，是认识心理康复的第一步。</div>';
   SCIENCE.forEach(function (a, i) {
@@ -523,11 +593,13 @@ function viewScience() {
   return h + '</div>';
 }
 function viewStories() {
-  var h = '<div class="col fade">';
+  var h = '<div class="col fade view-stories">';
   h += secHead("03 · 真实故事", "原来不止我一个人");
+  h += '<div class="col story-intro" style="gap:10px">';
   h += '<div class="para" style="padding:0 4px">每一段康复经历，都有一些旁人难以察觉的时刻。</div>';
   h += '<div class="para" style="padding:0 4px">有人因为担心再次受伤，在完成熟悉的动作时有所保留；有人因为不愿错过重要的比赛，急于重返赛场；也有人在长期无法参与训练的日子里，逐渐失去了原本的归属感。</div>';
   h += '<div class="para" style="padding:0 4px">对于正在经历运动损伤的人来说，这些故事或许能带来一些共鸣。对于没有类似经历的人来说，这也是一个了解他们内心世界的机会。</div>';
+  h += '</div>';
   var sn = ["故事一", "故事二"];
   STORIES.forEach(function (st, i) {
     h += '<button class="card col storybtn" data-act="story" data-arg="' + st.id + '">'
@@ -543,13 +615,13 @@ function viewJournal() {
   var jr = S.jr;
   var branch = jr.path || (S.path === "explore" ? "other" : "injured");
   var cfg = FEELS[branch];
-  var h = '<div class="col fade">';
+  var h = '<div class="col fade view-journal">';
   h += secHead("04 · 情绪记录", "留下一句话");
   h += '<div class="row" style="gap:6px">'
     + '<button class="chip ' + (branch === "injured" ? "on" : "") + '" data-act="jbranch" data-arg="injured">我有运动损伤经历</button>'
     + '<button class="chip ' + (branch === "other" ? "on" : "") + '" data-act="jbranch" data-arg="other">我没有运动损伤经历</button>'
     + '</div>';
-  h += '<div class="card col" style="gap:10px"><div class="sub" style="font-weight:700;color:var(--ink)">' + cfg.q + '</div><div class="feelgrid">';
+  h += '<div class="card col journal-form" style="gap:10px"><div class="sub" style="font-weight:700;color:var(--ink)">' + cfg.q + '</div><div class="feelgrid">';
   cfg.moods.forEach(function (m, i) {
     h += '<button class="' + (jr.mood === branch + ":" + i ? "on" : "") + '" data-act="jfeel" data-arg="' + branch + ':' + i + '"><span class="em">' + (m.em || "") + '</span><span>' + m.label + '</span></button>';
   });
@@ -559,7 +631,7 @@ function viewJournal() {
   h += '<button class="btn" data-act="jrecord">' + cfg.btn + '</button>';
   h += '<div class="mut">个人记录仅供本人查看，不公开展示。</div>';
   h += '</div>';
-  h += '<div class="col" style="gap:8px"><div class="between"><span class="sub" style="font-weight:700;color:var(--ink)">我的记录</span><span class="mut">仅本人可见 · 只保存在这台设备</span></div>';
+  h += '<div class="col journal-list" style="gap:8px"><div class="between"><span class="sub" style="font-weight:700;color:var(--ink)">我的记录</span><span class="mut">仅本人可见 · 只保存在这台设备</span></div>';
   if (!S.feels.length) h += '<div class="mut">还没有记录。写下第一句话吧。</div>';
   S.feels.forEach(function (r) {
     h += '<div class="card col" style="gap:5px"><div class="between"><span class="sub" style="font-weight:700;color:var(--ink)">' + (r.em ? r.em + " " : "") + esc(r.mood || "一句话记录") + '</span><span class="mut">' + fmtTime(r.at) + '</span></div>'
@@ -639,7 +711,8 @@ function botBubble(m) {
   return h + "</div>";
 }
 function viewSupport() {
-  var h = '<div class="col fade">';
+  var h = '<div class="col fade view-support">';
+  h += '<div class="col chat-pane" style="gap:10px">';
   if (API) {
     h += '<div class="row" style="gap:6px">';
     CHAT_PROVIDERS.forEach(function (p) {
@@ -668,6 +741,7 @@ function viewSupport() {
   } else {
     h += '<div class="mut">云端模型未启用（还没填 API Key 或连不上）· 当前为内置应答演示 · 对话仅保存在本页 · 不能替代专业心理帮助</div>';
   }
+  h += "</div>";
   h += '<div id="helpbox" class="col" style="gap:10px">';
   h += '<div class="card col" style="background:var(--warn-bg);gap:6px"><div class="sub" style="font-weight:700;color:var(--warn)">出现这些情况，请尽快求助</div>'+lis(HELP_SIGNS,"var(--warn)")+"</div>";
   HELP_PATHS.forEach(function (p) {
@@ -680,7 +754,7 @@ function viewSupport() {
   return h + "</div>";
 }
 function viewDetail() {
-  var h = '<div class="col fade">';
+  var h = '<div class="col fade view-detail">';
   if (S.detail.kind === "story") {
     var st = storyById(S.detail.id) || STORIES[0];
     var si = STORIES.indexOf(st);
@@ -1081,7 +1155,7 @@ function fbEmpty(done) {
 }
 function viewFeedback() {
   var f = S.fb;
-  var h = '<div class="col fade">';
+  var h = '<div class="col fade view-feedback">';
   if (f.done) {
     h += '<div class="card col" style="align-items:center;text-align:center;padding:22px;gap:8px">'
       + '<span style="color:var(--brand)">' + I(P.chat, 34) + '</span>'
@@ -1132,7 +1206,7 @@ function viewAdmin() {
     return '<div class="col fade"><div class="card col" style="gap:6px"><span class="h">管理后台</span><span class="sub">只有管理员能看到这个页面。用管理员的账号密码在登录页登录后，会自动进入后台。</span></div></div>';
   }
   var a = S.admin;
-  var h = '<div class="col fade">';
+  var h = '<div class="col fade view-admin">';
   h += '<div class="card col" style="gap:4px"><div class="between"><span class="sub" style="font-weight:700;color:var(--ink)">管理员后台</span><span class="row" style="gap:6px"><span class="fbpill">仅管理员可见</span><button class="chip" data-act="logout">退出登录</button></span></div>'
     + '<span class="mut">已登录：' + esc(S.auth.username || "管理员") + ' · 只显示人数和匿名反馈</span></div>';
   if (!a.loaded && !a.busy && !a.msg) setTimeout(adminLoad, 0);
@@ -1208,7 +1282,7 @@ function adminLoad() {
 
 function accountCard() {
   var a = S.auth;
-  var h = '<div class="card col" style="gap:8px">';
+  var h = '<div class="card col home-account" style="gap:8px">';
   var who = a.kind === "admin" ? "管理员已登录：" + a.username : a.kind === "account" ? "已登录：" + a.username : a.kind === "guest" ? "游客访问中" : (offlineOn() ? "离线使用中" : "本地使用中");
   h += '<div class="between"><span class="sub" style="font-weight:700">' + esc(who) + '</span>';
   if (a.kind === "admin") h += '<button class="chip" data-act="tab" data-arg="admin">管理后台</button>';
@@ -1222,7 +1296,7 @@ function accountCard() {
 }
 function viewAccount() {
   var a = S.auth;
-  var h = '<div class="col fade">';
+  var h = '<div class="col fade view-account">';
   if (a.kind === "admin") {
     h += '<div class="card col" style="gap:6px"><div class="between"><span class="h">' + esc(a.username || "管理员") + '</span><span class="fbpill">管理员</span></div>'
       + '<span class="mut">登录有效期到 ' + fmtTime(a.expires_at) + '（12 小时）；到期后在登录页重新输入管理员账号密码即可。</span></div>';
