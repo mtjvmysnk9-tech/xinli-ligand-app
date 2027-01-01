@@ -8,10 +8,10 @@
 <title>心理韧带 · 管理后台</title>
 <style>
 :root{
-  --brand:#2F9E8F; --brand-deep:#22806F; --brand-soft:#EAF6F3;
-  --bg:#F6F4EF; --card:#FFFFFF; --ink:#22333B; --sub:#51666F; --mut:#8A9BA3;
-  --line:#E5E1D8; --warm:#B97D10; --warm-bg:#FBF3E9; --blue:#7BA7C9;
-  --danger:#D64545; --danger-bg:#FBEDED;
+  --brand:#2563EB; --brand-deep:#1D4ED8; --brand-soft:#E8F0FE;
+  --bg:#F2F5FA; --card:#FFFFFF; --ink:#12203A; --sub:#465A78; --mut:#8394AD;
+  --line:rgba(18,32,58,.10); --warm:#B45309; --warm-bg:#FFF4E5; --blue:#3B82F6;
+  --danger:#DC2626; --danger-bg:#FDECEC;
 }
 *{box-sizing:border-box} html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font:14px/1.6 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -28,7 +28,7 @@ h2.sec{font-size:15px;font-weight:800;margin:2px 0 0}
 .sub{font-size:12px;color:var(--sub)}
 .mut{font-size:11px;color:var(--mut)}
 .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700;background:var(--brand-soft);color:var(--brand-deep);white-space:nowrap}
-.pill.gray{background:#F1EEE7;color:var(--sub)}
+.pill.gray{background:#E9EEF7;color:var(--sub)}
 .pill.warn{background:var(--warm-bg);color:var(--warm)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}
@@ -38,15 +38,15 @@ h2.sec{font-size:15px;font-weight:800;margin:2px 0 0}
 .stats.five{grid-template-columns:repeat(5,1fr);gap:8px}
 .stats.five .stat{padding:10px 6px;text-align:center}
 .stats.five .stat b{font-size:19px}
-.btn{border:none;border-radius:999px;padding:11px 16px;font-size:13px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#1C6B5E,#2F9E8F);color:#fff}
-.btn.quiet{background:#EFECE4;color:var(--ink)}
+.btn{border:none;border-radius:999px;padding:11px 16px;font-size:13px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#3B82F6,#1D4ED8);color:#fff}
+.btn.quiet{background:#E8EEF8;color:var(--ink)}
 .btn.sm{padding:7px 13px;font-size:12px}
 .btn:disabled{opacity:.5;cursor:default}
 .chip{border-radius:999px;border:1px solid var(--line);padding:6px 13px;font-size:12px;cursor:pointer;background:var(--card);color:var(--sub)}
 label{display:flex;flex-direction:column;gap:4px}
-input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;font-size:13px;background:#FAF8F3;color:var(--ink)}
-input:focus{outline:2px solid rgba(47,158,143,.35);outline-offset:-1px}
-.note{border-left:3px solid var(--brand);background:#F4F1EA;border-radius:8px;padding:10px 12px;font-size:12px;color:var(--sub);line-height:1.7}
+input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;font-size:13px;background:#F6F9FE;color:var(--ink)}
+input:focus{outline:2px solid rgba(37,99,235,.35);outline-offset:-1px}
+.note{border-left:3px solid var(--brand);background:#EEF4FF;border-radius:8px;padding:10px 12px;font-size:12px;color:var(--sub);line-height:1.7}
 .err{border-left:3px solid var(--danger);background:var(--danger-bg);color:var(--danger);border-radius:8px;padding:10px 12px;font-size:12px;display:none}
 .err.on{display:block}
 .fade{animation:fade .18s ease-out}
